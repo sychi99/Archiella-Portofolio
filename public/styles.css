@@ -935,6 +935,29 @@ body.mode-3d-off .zine-3d-stack {
   padding: 0.75rem 0.9rem;
 }
 
+.cover-icon-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%) rotate(-3deg);
+  z-index: 2;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.paper-scrap:hover .cover-icon-badge {
+  transform: translate(-50%, -60%) rotate(2deg) scale(1.06);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
 .print-cover.has-preview {
   height: 196px;
   padding: 0.55rem 0.65rem;

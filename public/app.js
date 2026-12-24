@@ -315,20 +315,21 @@ function pingBadgeHtml(projectId) {
   return `<span class="ping-pill is-down">Offline (${escapeHtml(ping.error || ping.statusCode)})</span>`;
 }
 
+const PROJECT_ICONS = {
+  dashboard: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2.5"/><path d="M3 10h26"/><path d="M9 23v-6M16 23v-9M23 23v-4" stroke="#e04a2a" stroke-width="2.8"/></svg>',
+  wallet: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V7l5 4h10l5-4v5"/><rect x="4" y="11" width="24" height="16" rx="3"/><path d="M20 17h8v5h-8a2.5 2.5 0 0 1 0-5z" fill="#e04a2a" stroke="currentColor"/><circle cx="22.5" cy="19.5" r="1" fill="#faf3e3" stroke="none"/></svg>',
+  chat: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15a11 11 0 1 1 3.2 7.8L4 27l1.5-5.2A10.9 10.9 0 0 1 5 15z"/><path d="M12 13h8M12 17.5h5" stroke="#2e7fa4" stroke-width="2.6"/><path d="M23 6l1 2.2L26.2 9l-2.2.8L23 12l-1-2.2L19.8 9l2.2-.8L23 6z" fill="#e04a2a" stroke="none"/></svg>',
+  heart: '<svg viewBox="0 0 32 32" width="38" height="38" fill="#e04a2a" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M16 27S5 20.2 5 12.4A6.4 6.4 0 0 1 16 8.2a6.4 6.4 0 0 1 11 4.2C27 20.2 16 27 16 27z"/></svg>',
+  code: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.5 0-3 1.5-3 3.5V13c0 1.5-1 2.5-2.5 3 1.5.5 2.5 1.5 2.5 3v2.5c0 2 .5 3.5 3 3.5"/><path d="M20 7c2.5 0 3 1.5 3 3.5V13c0 1.5 1 2.5 2.5 3-1.5.5-2.5 1.5-2.5 3v2.5c0 2-.5 3.5-3 3.5"/><circle cx="16" cy="16" r="2.2" fill="#2e7fa4" stroke="none"/></svg>',
+  budget: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="20" height="24" rx="2.5"/><rect x="10" y="8" width="12" height="5" fill="#2e7fa4" stroke="currentColor"/><path d="M10 18h3M19 18h3M10 23h3M19 23h3M15 18h2M15 23h2" stroke-width="2.6"/></svg>'
+};
+
 function renderCoverHtml(proj, fallbackBadge) {
-  if (proj.previewImage) {
-    const zoomLabel = state.lang === 'en' ? 'Zoom UI' : 'Lihat UI';
-    return `
-      <div class="print-cover has-preview" role="button" tabindex="0" data-preview-src="${escapeHtml(proj.previewImage)}" data-preview-title="${escapeHtml(proj.title)}" aria-label="${escapeHtml(zoomLabel)} ${escapeHtml(proj.title)}">
-        <img class="print-cover-img" src="${escapeHtml(proj.previewImage)}" alt="Screenshot ${escapeHtml(proj.title)}" loading="lazy">
-        <span class="cover-badge">${escapeHtml(proj.category || fallbackBadge)}</span>
-        <span class="preview-zoom-pill">${escapeHtml(zoomLabel)} &#8599;</span>
-      </div>
-    `;
-  }
   const artClass = `art-${proj.artStyle || 'halftone-grid'}`;
+  const iconSvg = PROJECT_ICONS[proj.icon] || PROJECT_ICONS.code;
   return `
     <div class="print-cover ${escapeHtml(artClass)}">
+      <div class="cover-icon-badge" aria-hidden="true">${iconSvg}</div>
       <span class="cover-badge">${escapeHtml(proj.category || fallbackBadge)}</span>
       <span class="cover-num">${escapeHtml(proj.number || '00')}</span>
     </div>
