@@ -118,6 +118,11 @@ function formatUptime(totalSeconds) {
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
   const s = sec % 60;
+  if (state.lang === 'en') {
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s} sec`;
+  }
   if (h > 0) return `${h}j ${m}m`;
   if (m > 0) return `${m}m ${s}d`;
   return `${s} detik`;
@@ -273,18 +278,21 @@ function renderProfile() {
 
 function renderAchievements() {
   const list = Array.isArray(state.profile?.achievements) ? state.profile.achievements : [];
-  els.tocAchCount.textContent = `${list.length} item`;
+  const isEn = state.lang === 'en';
+  els.tocAchCount.textContent = isEn ? `${list.length} items` : `${list.length} item`;
 
   if (!list.length) {
-    els.achievementsList.innerHTML =
-      '<li class="empty-note">Belum ada pencapaian atau sertifikasi yang dipublikasikan.</li>';
+    els.achievementsList.innerHTML = isEn
+      ? '<li class="empty-note">No achievements or certificates published yet.</li>'
+      : '<li class="empty-note">Belum ada pencapaian atau sertifikasi yang dipublikasikan.</li>';
     return;
   }
 
+  const credLabel = isEn ? 'View Credential' : 'Lihat Kredensial';
   els.achievementsList.innerHTML = list
     .map((item) => {
       const linkHtml = item.credentialUrl
-        ? `<a href="${escapeHtml(item.credentialUrl)}" target="_blank" rel="noopener noreferrer">Lihat Kredensial</a>`
+        ? `<a href="${escapeHtml(item.credentialUrl)}" target="_blank" rel="noopener noreferrer">${credLabel}</a>`
         : '';
       return `
         <li class="achievement-card">
@@ -356,9 +364,9 @@ function renderFeatured() {
     : (featured.ctaLabel || 'Buka Live Demo');
 
   els.featuredContent.innerHTML = `
-    ${renderCoverHtml(featured, 'Proyek Unggulan')}
+    ${renderCoverHtml(featured, state.lang === 'en' ? 'Featured Project' : 'Proyek Unggulan')}
     <h2 class="card-title">${escapeHtml(featured.title)}</h2>
-    <p class="card-summary">${escapeHtml(featured.summary)}</p>
+    <p class="card-summary">${escapeHtml(state.lang === 'en' ? (featured.summaryEn || featured.summary) : featured.summary)}</p>
     <div class="stack-row">${stacks}</div>
     <div class="card-actions">
       <a class="tactile-btn tactile-btn-primary demo-launch-link" data-project-id="${escapeHtml(featured.id)}" href="${escapeHtml(featured.demoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)}</a>
@@ -368,9 +376,10 @@ function renderFeatured() {
 }
 
 function renderIndex() {
-  els.tocProjCount.textContent = `${state.projects.length} karya`;
+  const isEn = state.lang === 'en';
+  els.tocProjCount.textContent = isEn ? `${state.projects.length} works` : `${state.projects.length} karya`;
   if (!state.projects.length) {
-    els.hubIndexList.innerHTML = '<li class="empty-note">Belum ada proyek terdaftar.</li>';
+    els.hubIndexList.innerHTML = `<li class="empty-note">${isEn ? 'No projects listed yet.' : 'Belum ada proyek terdaftar.'}</li>`;
     return;
   }
 
@@ -382,7 +391,7 @@ function renderIndex() {
           <a class="demo-launch-link" data-project-id="${escapeHtml(proj.id)}" href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer">
             ${escapeHtml(proj.number)}. ${escapeHtml(proj.title)}
           </a>
-          <span class="index-meta">${clicks} klik</span>
+          <span class="index-meta">${clicks} ${isEn ? 'clicks' : 'klik'}</span>
         </li>
       `;
     })
@@ -391,8 +400,9 @@ function renderIndex() {
 
 function renderFilters() {
   const categories = Array.from(new Set(state.projects.map((p) => p.category).filter(Boolean)));
+  const allLabel = state.lang === 'en' ? `All (${state.projects.length})` : `Semua (${state.projects.length})`;
   const buttons = [
-    `<button type="button" class="filter-chip ${state.activeFilter === 'all' ? 'is-active' : ''}" data-filter="all">Semua (${state.projects.length})</button>`,
+    `<button type="button" class="filter-chip ${state.activeFilter === 'all' ? 'is-active' : ''}" data-filter="all">${allLabel}</button>`,
     ...categories.map(
       (cat) =>
         `<button type="button" class="filter-chip ${state.activeFilter === cat ? 'is-active' : ''}" data-filter="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
@@ -433,15 +443,21 @@ function renderArchive() {
       const lblRole = state.lang === 'en' ? 'Role &amp; Process' : 'Peran &amp; Proses Kerja';
       const lblImp = state.lang === 'en' ? 'Outcome / Impact' : 'Hasil / Dampak';
 
+      const isEn = state.lang === 'en';
+      const summaryText = isEn ? (proj.summaryEn || proj.summary) : proj.summary;
+      const bgText = isEn ? (proj.backgroundEn || proj.background) : proj.background;
+      const roleText = isEn ? (proj.roleProcessEn || proj.roleProcess) : proj.roleProcess;
+      const impactText = isEn ? (proj.impactEn || proj.impact) : proj.impact;
+
       const caseStudyHtml =
-        proj.background || proj.roleProcess || proj.impact
+        bgText || roleText || impactText
           ? `
             <details class="case-details">
               <summary>${caseSummary}</summary>
               <dl class="case-dl">
-                ${proj.background ? `<div><dt>${lblBg}</dt><dd>${escapeHtml(proj.background)}</dd></div>` : ''}
-                ${proj.roleProcess ? `<div><dt>${lblRole}</dt><dd>${escapeHtml(proj.roleProcess)}</dd></div>` : ''}
-                ${proj.impact ? `<div><dt>${lblImp}</dt><dd>${escapeHtml(proj.impact)}</dd></div>` : ''}
+                ${bgText ? `<div><dt>${lblBg}</dt><dd>${escapeHtml(bgText)}</dd></div>` : ''}
+                ${roleText ? `<div><dt>${lblRole}</dt><dd>${escapeHtml(roleText)}</dd></div>` : ''}
+                ${impactText ? `<div><dt>${lblImp}</dt><dd>${escapeHtml(impactText)}</dd></div>` : ''}
               </dl>
             </details>
           `
@@ -452,7 +468,7 @@ function renderArchive() {
           <div class="washi-tape ${escapeHtml(tapeClass)}" aria-hidden="true"></div>
           ${renderCoverHtml(proj, 'Live Demo')}
           <h3 class="card-title">${escapeHtml(proj.title)}</h3>
-          <p class="card-summary">${escapeHtml(proj.summary)}</p>
+          <p class="card-summary">${escapeHtml(summaryText)}</p>
           <div class="stack-row">${stacks}</div>
           ${caseStudyHtml}
           <div class="card-actions">
@@ -472,9 +488,10 @@ function renderArchive() {
 }
 
 function renderNotes() {
-  els.tocNoteCount.textContent = `${state.notes.length} ulasan`;
+  const isEn = state.lang === 'en';
+  els.tocNoteCount.textContent = isEn ? `${state.notes.length} reviews` : `${state.notes.length} ulasan`;
   if (!state.notes.length) {
-    els.notesList.innerHTML = '<li class="empty-note">Belum ada testimoni atau rekomendasi.</li>';
+    els.notesList.innerHTML = `<li class="empty-note">${isEn ? 'No testimonials or reviews yet.' : 'Belum ada testimoni atau rekomendasi.'}</li>`;
     return;
   }
 
@@ -603,7 +620,9 @@ async function pingAllDemos() {
     state.pings = data.results || {};
     const values = Object.values(state.pings);
     const upCount = values.filter((v) => v.ok).length;
-    els.pingSummaryLabel.textContent = `${upCount}/${values.length} AKTIF`;
+    els.pingSummaryLabel.textContent = state.lang === 'en'
+      ? `${upCount}/${values.length} ONLINE`
+      : `${upCount}/${values.length} AKTIF`;
     renderFeatured();
     renderArchive();
   } catch {
@@ -1113,16 +1132,29 @@ const WB_NOTES = {
   Python: 'Python & Machine Learning'
 };
 
+const WB_NOTES_EN = {
+  Rust: 'Axum + Tokio (Fast & Lightweight)',
+  'Node.js': 'Zero-deps REST & SSR',
+  React: 'SPA & Interactive UI',
+  TypeScript: 'Type-safe Backend/Frontend',
+  JavaScript: 'ES2024 Vanilla & DOM',
+  SQLite: 'Fast Local Database',
+  Bot: 'Discord.js v14 & Baileys WA',
+  Python: 'Python & Machine Learning'
+};
+
 function getWbNote(tok) {
   if (tok === 'Rust' && state.lastRssMb != null) {
     return `Axum + Tokio (${state.lastRssMb} MB RAM)`;
   }
-  return WB_NOTES[tok] || 'Stack';
+  const map = state.lang === 'en' ? WB_NOTES_EN : WB_NOTES;
+  return map[tok] || 'Stack';
 }
 
 function renderWorkbench() {
   if (!wbPlacedLayer || !wbReceiptItems || !wbMatchList) return;
-  if (wbCount) wbCount.textContent = `${wbSelected.length} dipilih`;
+  const isEn = state.lang === 'en';
+  if (wbCount) wbCount.textContent = isEn ? `${wbSelected.length} selected` : `${wbSelected.length} dipilih`;
   if (wbBoardHint) wbBoardHint.hidden = wbSelected.length > 0;
 
   document.querySelectorAll('.wb-token').forEach((btn) => {
@@ -1131,12 +1163,12 @@ function renderWorkbench() {
 
   const rots = [-3, 2, -2, 3, -1.5, 2.5, -2.5, 1.5];
   wbPlacedLayer.innerHTML = wbSelected
-    .map((tok, i) => `<button type="button" class="wb-chip-3d" data-remove-token="${escapeHtml(tok)}" style="--chip-rot:${rots[i % rots.length]}deg" title="Klik untuk lepas">${escapeHtml(tok)} &times;</button>`)
+    .map((tok, i) => `<button type="button" class="wb-chip-3d" data-remove-token="${escapeHtml(tok)}" style="--chip-rot:${rots[i % rots.length]}deg" title="${isEn ? 'Click to remove' : 'Klik untuk lepas'}">${escapeHtml(tok)} &times;</button>`)
     .join('');
 
   if (!wbSelected.length) {
-    wbReceiptItems.innerHTML = '<li class="empty-note">Belum ada teknologi di papan 3D.</li>';
-    wbMatchList.innerHTML = '<li class="empty-note">Pilih minimal 1 teknologi untuk mencocokkan studi kasus.</li>';
+    wbReceiptItems.innerHTML = `<li class="empty-note">${isEn ? 'No technologies placed on the 3D board yet.' : 'Belum ada teknologi di papan 3D.'}</li>`;
+    wbMatchList.innerHTML = `<li class="empty-note">${isEn ? 'Pick at least 1 technology to match case studies.' : 'Pilih minimal 1 teknologi untuk mencocokkan studi kasus.'}</li>`;
     return;
   }
 
@@ -1159,7 +1191,7 @@ function renderWorkbench() {
         .slice(0, 4)
         .map((p) => `<li><a href="${escapeHtml(p.demoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)} &rarr;</a></li>`)
         .join('')
-    : '<li><span>Siap dibangun custom sesuai stack pilihanmu!</span></li>';
+    : `<li><span>${isEn ? 'Ready to build custom with your chosen stack!' : 'Siap dibangun custom sesuai stack pilihanmu!'}</span></li>`;
 }
 
 function toggleWbToken(token) {
@@ -1369,14 +1401,23 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Live GitHub Activity Pulse (@sychi99, cached 15 min in sessionStorage)
+let lastGithubPulseData = null;
+
 function formatRelativeTime(iso) {
   const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (state.lang === 'en') {
+    if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return `${Math.floor(diffSec / 86400)}d ago`;
+  }
   if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))} mnt lalu`;
   if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
   return `${Math.floor(diffSec / 86400)} hari lalu`;
 }
 
 function renderGithubPulse(data) {
+  lastGithubPulseData = data;
+  const isEn = state.lang === 'en';
   const repoCountEl = document.getElementById('gh-repo-count');
   const langBarEl = document.getElementById('gh-lang-bar');
   const langLegendEl = document.getElementById('gh-lang-legend');
@@ -1385,7 +1426,7 @@ function renderGithubPulse(data) {
 
   const palette = ['#e04a2a', '#2e7fa4', '#1b1512', '#8c6d46', '#6b8e6b'];
   if (repoCountEl) {
-    repoCountEl.textContent = `${data.repoCount || 0} repo publik`;
+    repoCountEl.textContent = isEn ? `${data.repoCount || 0} public repos` : `${data.repoCount || 0} repo publik`;
   }
 
   const langs = Array.isArray(data.languages) ? data.languages : [];
@@ -1397,25 +1438,26 @@ function renderGithubPulse(data) {
       .map((l, i) => `<li><span class="gh-swatch" style="background:${palette[i % palette.length]}"></span><strong>${escapeHtml(l.name)}</strong> ${l.pct}%</li>`)
       .join('');
   } else {
-    langLegendEl.innerHTML = '<li class="empty-note">Data bahasa belum tersedia.</li>';
+    langLegendEl.innerHTML = `<li class="empty-note">${isEn ? 'Language stats unavailable.' : 'Data bahasa belum tersedia.'}</li>`;
   }
 
   const events = Array.isArray(data.events) ? data.events : [];
   eventsEl.innerHTML = events.length
     ? events
-        .map(
-          (ev) => `
+        .map((ev) => {
+          const summary = isEn && ev.summary === 'Push pembaruan kode' ? 'Pushed code update' : ev.summary;
+          return `
             <li class="gh-event-item">
               <div class="gh-event-meta">
                 <a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.repo)}</a>
                 <span>${escapeHtml(formatRelativeTime(ev.createdAt))}</span>
               </div>
-              <p class="gh-event-msg">${escapeHtml(ev.summary)}</p>
+              <p class="gh-event-msg">${escapeHtml(summary)}</p>
             </li>
-          `
-        )
+          `;
+        })
         .join('')
-    : '<li class="empty-note">Belum ada aktivitas publik terbaru.</li>';
+    : `<li class="empty-note">${isEn ? 'No recent public activity.' : 'Belum ada aktivitas publik terbaru.'}</li>`;
 }
 
 async function loadGithubPulse() {
@@ -1603,6 +1645,159 @@ function applyLanguage(lang) {
       ? '&copy; 2026 Abdul Muhaiminul Qudus. All rights reserved.'
       : '&copy; 2026 Abdul Muhaiminul Qudus. Hak cipta dilindungi.';
   }
+
+  // Complete UI translation for every remaining label & section
+  const setText = (sel, idVal, enVal) => {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = isEn ? enVal : idVal;
+  };
+  const setHtml = (sel, idVal, enVal) => {
+    const el = document.querySelector(sel);
+    if (el) el.innerHTML = isEn ? enVal : idVal;
+  };
+
+  setText('.tele-hint', 'Gerakkan kursor / geser kartu', 'Move cursor / drag card');
+  setHtml('.scrap-index .scrap-heading', 'DAFTAR <span class="hl-red">ISI</span>', 'TABLE OF <span class="hl-red">CONTENTS</span>');
+  setHtml('.scrap-guestbook .scrap-heading', 'INDEKS <span class="hl-blue">KARYA</span>', 'PROJECT <span class="hl-blue">INDEX</span>');
+  setText('.scrap-guestbook .scrap-intro', 'Tautan langsung ke repository GitHub terbaru dan demo aktif yang sedang berjalan di server ini.', 'Direct links to my latest GitHub repositories and live demos running on this server.');
+  setText('.scrap-guestbook .card-actions a', 'Baca Semua Studi Kasus', 'Read All Case Studies');
+  setText('#btn-refresh-status', 'Segarkan', 'Refresh');
+
+  const teleDts = document.querySelectorAll('#telemetry-grid dt');
+  const teleLabels = isEn
+    ? ['System RAM', 'Rust Process RAM', 'Uptime', 'Total Visits']
+    : ['RAM Sistem', 'RAM Proses Rust', 'Uptime', 'Total Kunjungan'];
+  teleDts.forEach((dt, i) => { if (teleLabels[i]) dt.textContent = teleLabels[i]; });
+
+  const tocTitles = isEn
+    ? ['01. About Me', '02. Skills & Tools', '03. Project Case Studies', '04. Achievements & Certificates', '05. Testimonials & Reviews', '06. Contact Info']
+    : ['01. Profil Diri (About Me)', '02. Keahlian & Tools', '03. Studi Kasus Proyek', '04. Pencapaian & Sertifikasi', '05. Testimoni & Rekomendasi', '06. Informasi Kontak'];
+  const tocMetas = isEn
+    ? ['Background', 'Hard & Soft', null, null, null, 'Reach Out']
+    : ['Latar & Nilai', 'Hard & Soft', null, null, null, 'Hubungi'];
+  document.querySelectorAll('.toc-list li a').forEach((a, i) => {
+    const spans = a.querySelectorAll('span');
+    if (spans[0] && tocTitles[i]) spans[0].textContent = tocTitles[i];
+    if (spans[1] && tocMetas[i]) spans[1].textContent = tocMetas[i];
+  });
+
+  // Ticker strip
+  if (state.profile?.tickerItems) {
+    const tickerList = isEn
+      ? ['GITHUB', 'SELF-HOSTED', 'RUST NATIVE ENGINE', 'CASE STUDIES & LIVE DEMOS', '24/7 ONLINE']
+      : state.profile.tickerItems;
+    els.tickerStrip.innerHTML = tickerList
+      .map((item, idx) => {
+        const cls = idx === 2 ? ' class="ticker-accent"' : '';
+        const sep = idx < tickerList.length - 1 ? '<span class="cut-mark" aria-hidden="true">/</span>' : '';
+        return `<span${cls}>${escapeHtml(item)}</span>${sep}`;
+      })
+      .join('');
+  }
+
+  // Ping summary button
+  const pingValues = Object.values(state.pings || {});
+  if (pingValues.length) {
+    const upCount = pingValues.filter((v) => v.ok).length;
+    els.pingSummaryLabel.textContent = isEn ? `${upCount}/${pingValues.length} ONLINE` : `${upCount}/${pingValues.length} AKTIF`;
+  }
+
+  // About meta labels & actions
+  const aboutMetaLabels = isEn ? ['LOCATION', 'LANGUAGES', 'CERTIFICATES'] : ['DOMISILI', 'BAHASA', 'SERTIFIKASI'];
+  document.querySelectorAll('.about-meta-list .mono-label').forEach((el, i) => {
+    if (aboutMetaLabels[i]) el.textContent = aboutMetaLabels[i];
+  });
+  if (els.ownerCertSummary && Array.isArray(state.profile?.achievements)) {
+    const issuers = Array.from(new Set(state.profile.achievements.map((a) => a.issuer).filter(Boolean)));
+    els.ownerCertSummary.textContent = isEn
+      ? `${state.profile.achievements.length} Certificates (${issuers.join(' & ')})`
+      : `${state.profile.achievements.length} Sertifikat (${issuers.join(' & ')})`;
+  }
+  const aboutActions = document.querySelectorAll('.owner-actions a');
+  if (aboutActions[0]) aboutActions[0].textContent = isEn ? 'Open Resume / CV' : 'Buka Resume / CV';
+  if (aboutActions[1]) aboutActions[1].innerHTML = isEn ? 'Chat on Telegram &#8599;' : 'Diskusi di Telegram &#8599;';
+
+  // Skills section
+  setText('#keahlian .section-sub', 'Keterampilan teknis (hard skills), nonteknis (soft skills), serta perangkat lunak yang dipakai sehari-hari.', 'Technical skills (hard skills), soft skills, and daily engineering tools.');
+  setText('.skill-panel-hard .mono-label', 'HARD SKILLS (TEKNIS)', 'HARD SKILLS (TECHNICAL)');
+  setText('.skill-panel-soft .mono-label', 'SOFT SKILLS (NONTEKNIS)', 'SOFT SKILLS');
+  setText('.skill-panel-tools .mono-label', 'TOOLS & PERANGKAT LUNAK', 'TOOLS & SOFTWARE');
+
+  if (state.profile?.skills) {
+    const enSoft = [
+      'Algorithmic & Analytical Problem Solving',
+      'End-to-End Technical Problem Solving',
+      'Technical Documentation, Specs & PRD Writing',
+      'AI-Assisted Workflows & Prompt Engineering',
+      'Independent Project Management & Iteration',
+      'Clear & Concise Technical Communication'
+    ];
+    const enHard = (state.profile.skills.hard || []).map((s) =>
+      s
+        .replace('Pemodelan Data', 'Data Modeling')
+        .replace('Klasifikasi, Regresi, Clustering', 'Classification, Regression, Clustering')
+    );
+    const hardList = isEn ? enHard : (state.profile.skills.hard || []);
+    const softList = isEn ? enSoft : (state.profile.skills.soft || []);
+    els.hardSkillsList.innerHTML = hardList
+      .map((s) => `<li class="skill-cutout" role="button" tabindex="0" data-skill="${escapeHtml(s)}">${escapeHtml(s)}</li>`)
+      .join('');
+    els.softSkillsList.innerHTML = softList.map((s) => `<li>${escapeHtml(s)}</li>`).join('');
+  }
+
+  // 3D Stack Workbench
+  setText('#stack-workbench .scrap-intro', 'Seret (drag) atau ketuk keping teknologi ke papan 3D di tengah untuk melihat kecocokan proyek & arsitektur yang pernah saya bangun.', 'Drag or tap technology chips onto the 3D board to see matching projects and architecture from my portfolio.');
+  setText('#btn-wb-reset', 'Reset Papan', 'Reset Board');
+  setText('#wb-board-hint', 'TARIK ATAU KETUK KEPING KE SINI', 'DRAG OR TAP CHIPS HERE');
+  setText('.wb-receipt-head .mono-label', 'RINGKASAN STACK', 'STACK SUMMARY');
+  setText('#wb-match-box .mono-label', 'PROYEK RELEVAN', 'MATCHING PROJECTS');
+  const wbBtns = document.querySelectorAll('.wb-receipt-foot a');
+  if (wbBtns[0]) wbBtns[0].textContent = isEn ? 'View Case Studies' : 'Lihat Studi Kasus';
+  if (wbBtns[1]) wbBtns[1].textContent = isEn ? 'Chat on Telegram' : 'Diskusi di Telegram';
+  renderWorkbench();
+
+  // Projects & GitHub Pulse
+  setText('#proyek .section-sub', 'Bukti nyata karya di GitHub (@sychi99) dan live demo aktif, lengkap dengan latar belakang, peran, proses kerja, dan dampaknya.', 'Real work from GitHub (@sychi99) and active live demos, complete with background, role, process, and measurable impact.');
+  setText('#github-pulse .gh-pulse-head a', 'Buka Profil GitHub ↗', 'Open GitHub Profile ↗');
+  setText('.gh-stat-row .mono-label', 'BAHASA TERATAS', 'TOP LANGUAGES');
+  setText('.gh-events-panel .mono-label', 'COMMIT & AKTIVITAS TERAKHIR', 'RECENT COMMITS & ACTIVITY');
+  if (lastGithubPulseData) renderGithubPulse(lastGithubPulseData);
+
+  // Achievements & Testimonials
+  setText('#sertifikasi .scrap-intro', 'Daftar penghargaan, lomba, lisensi profesional, dan sertifikat pelatihan resmi.', 'Official certifications, role credentials, and verified training records.');
+  setText('#testimoni .scrap-intro', 'Ulasan nyata dari rekan kerja, atasan, atau klien. Pengunjung yang pernah berkolaborasi bisa langsung menuliskan rekomendasi di bawah ini.', 'Real reviews from teammates, mentors, or clients. Collaborators can sign in below to leave a verified recommendation.');
+  setText('#note-auth-gate .mono-label', 'VERIFIKASI PENULIS ULASAN', 'REVIEWER VERIFICATION');
+  setText('.auth-gate-text', 'Login dengan Google atau GitHub terlebih dahulu untuk mengirim testimoni. Nama akun akan otomatis terverifikasi.', 'Sign in with Google or GitHub to post a testimonial. Your account name is verified automatically.');
+  setText('#btn-login-google', 'Login dengan Google', 'Sign in with Google');
+  setText('#btn-login-github', 'Login dengan GitHub', 'Sign in with GitHub');
+  setText('#btn-logout-auth', 'Keluar', 'Sign out');
+  setText('label[for="note-message"]', 'ULASAN / REKOMENDASI', 'REVIEW / RECOMMENDATION');
+  const noteMsgInput = document.getElementById('note-message');
+  if (noteMsgInput) {
+    noteMsgInput.placeholder = isEn
+      ? 'Share your experience collaborating or feedback on my projects...'
+      : 'Tulis pengalaman bekerja sama atau komentar terhadap proyek...';
+  }
+  setText('#btn-submit-note', 'Kirim Rekomendasi', 'Submit Review');
+
+  // Contact & Footer links
+  setText('#kontak .section-sub', 'Hubungi langsung untuk diskusi proyek, peluang kerja, atau kolaborasi teknis.', 'Reach out directly for project discussions, engineering roles, or technical collaborations.');
+  const contactDts = document.querySelectorAll('.contact-item dt');
+  const contactLabels = isEn
+    ? ['TELEGRAM', 'PROFESSIONAL EMAIL', 'PROFILE & SOCIAL LINKS']
+    : ['TELEGRAM', 'EMAIL PROFESIONAL', 'TAUTAN PROFIL & SOSIAL'];
+  contactDts.forEach((dt, i) => { if (contactLabels[i]) dt.textContent = contactLabels[i]; });
+  setText('#btn-copy-email', 'Salin Email', 'Copy Email');
+  setText('#link-mailto', 'Kirim Email', 'Send Email');
+  setText('.contact-links a[href="/resume"]', 'Buka Resume / CV', 'Open Resume / CV');
+  const footerLinks = document.querySelectorAll('.zine-footer a');
+  if (footerLinks[0]) footerLinks[0].textContent = isEn ? 'Privacy Policy' : 'Kebijakan Privasi';
+  if (footerLinks[1]) footerLinks[1].textContent = isEn ? 'Back to top' : 'Kembali ke halaman sampul';
+
+  renderAchievements();
+  renderNotes();
+  renderIndex();
+  renderFilters();
 
   if (state.projects.length) {
     renderFeatured();

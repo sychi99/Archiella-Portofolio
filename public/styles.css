@@ -1403,6 +1403,12 @@ body.mode-3d-off .zine-3d-stack {
   padding: 0.6rem 0.85rem;
 }
 
+.auth-user-bar[hidden],
+.zine-form[hidden],
+.auth-gate-box[hidden] {
+  display: none !important;
+}
+
 .auth-user-meta {
   display: flex;
   align-items: center;

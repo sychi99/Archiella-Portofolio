@@ -441,8 +441,11 @@
 <body>
   <div class="resume-wrap">
     <div class="resume-topbar">
-      <a href="/" class="tactile-btn">Kembali ke Portfolio Hub</a>
-      <button type="button" class="tactile-btn tactile-btn-primary" id="btn-print-pdf">Cetak / Simpan PDF</button>
+      <a href="/" class="tactile-btn" id="btn-back-hub">Kembali ke Portfolio Hub</a>
+      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+        <button type="button" class="tactile-btn" id="btn-resume-lang">ID / EN</button>
+        <button type="button" class="tactile-btn tactile-btn-primary" id="btn-print-pdf">Cetak / Simpan PDF</button>
+      </div>
     </div>
 
     <main class="paper-scrap resume-sheet" id="resume-sheet">
@@ -519,134 +522,162 @@
       return String(url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
     }
 
+    let resumeLang = localStorage.getItem('cp_lang') === 'en' ? 'en' : 'id';
+    let cachedHubData = null;
+
     document.getElementById('btn-print-pdf').addEventListener('click', () => {
       window.print();
     });
+
+    document.getElementById('btn-resume-lang').addEventListener('click', () => {
+      resumeLang = resumeLang === 'en' ? 'id' : 'en';
+      localStorage.setItem('cp_lang', resumeLang);
+      if (cachedHubData) renderResume(cachedHubData);
+    });
+
+    function renderResume(data) {
+      const isEn = resumeLang === 'en';
+      document.documentElement.lang = resumeLang;
+      document.getElementById('btn-resume-lang').textContent = isEn ? 'EN / ID' : 'ID / EN';
+      document.getElementById('btn-back-hub').textContent = isEn ? 'Back to Portfolio Hub' : 'Kembali ke Portfolio Hub';
+      document.getElementById('btn-print-pdf').textContent = isEn ? 'Print / Save PDF' : 'Cetak / Simpan PDF';
+
+      const profile = data.profile || {};
+      const owner = profile.owner || {};
+      const contact = profile.contact || {};
+      const projects = Array.isArray(data.projects) ? data.projects : [];
+
+      const enSummary = 'I am Abdul Muhaiminul Qudus, an Informatics undergraduate at Universitas Siliwangi focusing on full-stack web applications, automation services, and self-hosted infrastructure.';
+      const enExpDesc = 'Independently designed, built, and deployed full-stack applications and automation services, including a zero-dependency analytics dashboard (Dashboard-Dasis), Discord finance bot + Web Dashboard (MeoWallet), Baileys-based WhatsApp REST API (WhatsApp-Service), and this Rust Axum self-hosted Portfolio Hub.';
+
+      document.title = `Resume | ${owner.fullName || 'Abdul Muhaiminul Qudus'}`;
+      document.getElementById('cv-name').textContent = owner.fullName || 'Abdul Muhaiminul Qudus';
+      document.getElementById('cv-role').textContent = owner.role || 'Full-Stack Web Developer';
+      document.getElementById('cv-location').textContent = owner.location || 'Indonesia | UTC+7 (WIB)';
+      document.getElementById('cv-summary').textContent = isEn ? enSummary : (owner.summary || '');
+
+      const contactItems = [];
+      if (contact.email) {
+        contactItems.push(`<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>`);
+      }
+      if (contact.telegram) {
+        contactItems.push(`<a href="${esc(contact.telegram)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.telegram))}</a>`);
+      }
+      if (contact.github) {
+        contactItems.push(`<a href="${esc(contact.github)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.github))}</a>`);
+      }
+      if (contact.website) {
+        contactItems.push(`<a href="${esc(contact.website)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.website))}</a>`);
+      }
+      if (contactItems.length) {
+        document.getElementById('cv-contacts').innerHTML = contactItems.join('<span class="cut-mark" aria-hidden="true">/</span>');
+      }
+
+      const selected = projects.filter((p) => p.category === 'GitHub Project').slice(0, 4);
+      const list = selected.length ? selected : projects.slice(0, 4);
+      document.getElementById('cv-projects').innerHTML = list.map((p) => {
+        const links = [];
+        if (p.demoUrl && p.demoUrl.startsWith('http') && p.demoUrl !== p.repoUrl) {
+          links.push(`<a href="${esc(p.demoUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(p.demoUrl))}</a>`);
+        }
+        if (p.repoUrl) {
+          links.push(`<a href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(p.repoUrl))}</a>`);
+        }
+        const stacks = (p.stack || []).map((st) => `<span class="stack-tag">${esc(st)}</span>`).join('');
+        const summary = isEn ? (p.summaryEn || p.summary) : p.summary;
+        const bullets = isEn
+          ? [p.backgroundEn || p.background, p.roleProcessEn || p.roleProcess, p.impactEn || p.impact].filter(Boolean)
+          : [p.background, p.roleProcess, p.impact].filter(Boolean);
+        return `
+          <article class="cv-entry">
+            <div class="cv-entry-head">
+              <div class="cv-entry-title-group">
+                <h3 class="cv-entry-title">${esc(p.title)}</h3>
+                <span class="cv-entry-tag">${esc(p.category || 'Project')}</span>
+              </div>
+              <div class="cv-entry-links">${links.join('')}</div>
+            </div>
+            <p class="cv-entry-desc">${esc(summary)}</p>
+            <div class="stack-row" style="margin-bottom:0.4rem;">${stacks}</div>
+            ${bullets.length ? `<ul class="cv-bullets">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+          </article>
+        `;
+      }).join('');
+
+      const expList = Array.isArray(profile.resumeExperience) ? profile.resumeExperience : [];
+      document.getElementById('cv-experience').innerHTML = expList.length
+        ? expList.map((e) => `
+            <article class="cv-entry">
+              <div class="cv-entry-head">
+                <div class="cv-entry-title-group">
+                  <h3 class="cv-entry-title">${esc(e.org)}</h3>
+                  <span class="cv-entry-tag">${esc(e.title)}</span>
+                </div>
+                <span class="cv-entry-tag">${esc(e.period)}</span>
+              </div>
+              <p class="cv-entry-desc" style="margin-bottom:0;">${esc(isEn ? enExpDesc : e.description)}</p>
+            </article>
+          `).join('')
+        : `<p class="empty-note">${esc(owner.experience || '')}</p>`;
+
+      const rs = profile.resumeSkills || {};
+      const fwText = isEn
+        ? (rs.frameworks || '').replace('Klasifikasi, Regresi, Clustering', 'Classification, Regression, Clustering')
+        : (rs.frameworks || 'Node.js, Express, React');
+      document.getElementById('cv-skills').innerHTML = `
+        <div class="cv-skill-box"><h3>Languages</h3><p>${esc(rs.languages || 'TypeScript, JavaScript, HTML5, CSS3')}</p></div>
+        <div class="cv-skill-box"><h3>Frameworks &amp; Runtime</h3><p>${esc(fwText)}</p></div>
+        <div class="cv-skill-box"><h3>Database &amp; Data</h3><p>${esc(rs.database || 'SQLite')}</p></div>
+        <div class="cv-skill-box"><h3>Tools &amp; Infrastructure</h3><p>${esc(rs.tools || 'Git, Docker, Linux VPS, Vercel')}</p></div>
+      `;
+
+      document.getElementById('cv-education').innerHTML = `
+        <article class="cv-entry">
+          <div class="cv-entry-head" style="margin-bottom:0;">
+            <div>
+              <h3 class="cv-entry-title">${esc(owner.educationSchool || 'Universitas Siliwangi')}</h3>
+              <p class="cv-entry-desc" style="margin:0.2rem 0 0;">${esc(owner.educationDegree || 'Bachelor of Informatics (S1 Informatika)')}</p>
+            </div>
+            <span class="cv-entry-tag">${esc(owner.educationPeriod || 'Present')}</span>
+          </div>
+        </article>
+      `;
+
+      const certs = Array.isArray(profile.achievements) ? profile.achievements : [];
+      document.getElementById('cv-certificates').innerHTML = certs.length
+        ? certs.map((c) => `
+            <div class="cv-skill-box" style="margin-bottom:0.65rem;">
+              <h3>${esc(c.title)}</h3>
+              <p>${esc(c.issuer)} (${esc(c.year || '')})</p>
+              ${c.credentialUrl ? `<p style="margin-top:0.25rem;font-family:var(--mono);font-size:0.72rem;"><a href="${esc(c.credentialUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(c.credentialUrl))}</a></p>` : ''}
+            </div>
+          `).join('')
+        : `<p class="empty-note">${isEn ? 'No certificates published yet.' : 'Belum ada sertifikat yang dipublikasikan.'}</p>`;
+
+      const langs = Array.isArray(profile.languagesSpoken) ? profile.languagesSpoken : [
+        { name: 'Bahasa Indonesia', level: 'Native' },
+        { name: 'English', level: 'Working Proficiency' }
+      ];
+      document.getElementById('cv-languages').innerHTML = `
+        <div class="cv-skill-box">
+          ${langs.map((l) => `
+            <div class="cv-lang-row">
+              <strong>${esc(l.name)}</strong>
+              <span class="cv-lang-level">${esc(l.level)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
 
     async function loadResume() {
       try {
         const res = await fetch('/api/hub');
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const profile = data.profile || {};
-        const owner = profile.owner || {};
-        const contact = profile.contact || {};
-        const projects = Array.isArray(data.projects) ? data.projects : [];
-
-        document.title = `Resume | ${owner.fullName || 'Abdul Muhaiminul Qudus'}`;
-        document.getElementById('cv-name').textContent = owner.fullName || 'Abdul Muhaiminul Qudus';
-        document.getElementById('cv-role').textContent = owner.role || 'Full-Stack Web Developer';
-        document.getElementById('cv-location').textContent = owner.location || 'Indonesia | UTC+7 (WIB)';
-        document.getElementById('cv-summary').textContent = owner.summary || '';
-
-        const contactItems = [];
-        if (contact.email) {
-          contactItems.push(`<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>`);
-        }
-        if (contact.telegram) {
-          contactItems.push(`<a href="${esc(contact.telegram)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.telegram))}</a>`);
-        }
-        if (contact.github) {
-          contactItems.push(`<a href="${esc(contact.github)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.github))}</a>`);
-        }
-        if (contact.website) {
-          contactItems.push(`<a href="${esc(contact.website)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.website))}</a>`);
-        }
-        if (contactItems.length) {
-          document.getElementById('cv-contacts').innerHTML = contactItems.join('<span class="cut-mark" aria-hidden="true">/</span>');
-        }
-
-        const selected = projects.filter((p) => p.category === 'GitHub Project').slice(0, 4);
-        const list = selected.length ? selected : projects.slice(0, 4);
-        document.getElementById('cv-projects').innerHTML = list.map((p) => {
-          const links = [];
-          if (p.demoUrl && p.demoUrl.startsWith('http') && p.demoUrl !== p.repoUrl) {
-            links.push(`<a href="${esc(p.demoUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(p.demoUrl))}</a>`);
-          }
-          if (p.repoUrl) {
-            links.push(`<a href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(p.repoUrl))}</a>`);
-          }
-          const stacks = (p.stack || []).map((st) => `<span class="stack-tag">${esc(st)}</span>`).join('');
-          const bullets = [p.background, p.roleProcess, p.impact].filter(Boolean);
-          return `
-            <article class="cv-entry">
-              <div class="cv-entry-head">
-                <div class="cv-entry-title-group">
-                  <h3 class="cv-entry-title">${esc(p.title)}</h3>
-                  <span class="cv-entry-tag">${esc(p.category || 'Project')}</span>
-                </div>
-                <div class="cv-entry-links">${links.join('')}</div>
-              </div>
-              <p class="cv-entry-desc">${esc(p.summary)}</p>
-              <div class="stack-row" style="margin-bottom:0.4rem;">${stacks}</div>
-              ${bullets.length ? `<ul class="cv-bullets">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
-            </article>
-          `;
-        }).join('');
-
-        const expList = Array.isArray(profile.resumeExperience) ? profile.resumeExperience : [];
-        document.getElementById('cv-experience').innerHTML = expList.length
-          ? expList.map((e) => `
-              <article class="cv-entry">
-                <div class="cv-entry-head">
-                  <div class="cv-entry-title-group">
-                    <h3 class="cv-entry-title">${esc(e.org)}</h3>
-                    <span class="cv-entry-tag">${esc(e.title)}</span>
-                  </div>
-                  <span class="cv-entry-tag">${esc(e.period)}</span>
-                </div>
-                <p class="cv-entry-desc" style="margin-bottom:0;">${esc(e.description)}</p>
-              </article>
-            `).join('')
-          : `<p class="empty-note">${esc(owner.experience || 'Belum ada pengalaman tercatat.')}</p>`;
-
-        const rs = profile.resumeSkills || {};
-        document.getElementById('cv-skills').innerHTML = `
-          <div class="cv-skill-box"><h3>Languages</h3><p>${esc(rs.languages || 'TypeScript, JavaScript, HTML5, CSS3')}</p></div>
-          <div class="cv-skill-box"><h3>Frameworks &amp; Runtime</h3><p>${esc(rs.frameworks || 'Node.js, Express, React')}</p></div>
-          <div class="cv-skill-box"><h3>Database &amp; Data</h3><p>${esc(rs.database || 'SQLite')}</p></div>
-          <div class="cv-skill-box"><h3>Tools &amp; Infrastructure</h3><p>${esc(rs.tools || 'Git, Docker, Linux VPS, Vercel')}</p></div>
-        `;
-
-        document.getElementById('cv-education').innerHTML = `
-          <article class="cv-entry">
-            <div class="cv-entry-head" style="margin-bottom:0;">
-              <div>
-                <h3 class="cv-entry-title">${esc(owner.educationSchool || 'Universitas Siliwangi')}</h3>
-                <p class="cv-entry-desc" style="margin:0.2rem 0 0;">${esc(owner.educationDegree || 'Bachelor of Informatics (S1 Informatika)')}</p>
-              </div>
-              <span class="cv-entry-tag">${esc(owner.educationPeriod || 'Present')}</span>
-            </div>
-          </article>
-        `;
-
-        const certs = Array.isArray(profile.achievements) ? profile.achievements : [];
-        document.getElementById('cv-certificates').innerHTML = certs.length
-          ? certs.map((c) => `
-              <div class="cv-skill-box" style="margin-bottom:0.65rem;">
-                <h3>${esc(c.title)}</h3>
-                <p>${esc(c.issuer)} (${esc(c.year || '')})</p>
-                ${c.credentialUrl ? `<p style="margin-top:0.25rem;font-family:var(--mono);font-size:0.72rem;"><a href="${esc(c.credentialUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(c.credentialUrl))}</a></p>` : ''}
-              </div>
-            `).join('')
-          : '<p class="empty-note">Belum ada sertifikat yang dipublikasikan.</p>';
-
-        const langs = Array.isArray(profile.languagesSpoken) ? profile.languagesSpoken : [
-          { name: 'Bahasa Indonesia', level: 'Native' },
-          { name: 'English', level: 'Working Proficiency' }
-        ];
-        document.getElementById('cv-languages').innerHTML = `
-          <div class="cv-skill-box">
-            ${langs.map((l) => `
-              <div class="cv-lang-row">
-                <strong>${esc(l.name)}</strong>
-                <span class="cv-lang-level">${esc(l.level)}</span>
-              </div>
-            `).join('')}
-          </div>
-        `;
+        cachedHubData = await res.json();
+        renderResume(cachedHubData);
       } catch {
-        document.getElementById('cv-summary').textContent = 'Gagal memuat data resume dari server.';
+        document.getElementById('cv-summary').textContent = 'Failed to load resume data from server.';
       }
     }
 
