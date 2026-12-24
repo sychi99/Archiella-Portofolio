@@ -329,6 +329,7 @@ function pingBadgeHtml(projectId) {
 }
 
 const PROJECT_ICONS = {
+  laundry: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="2.5"/><path d="M5 10h22"/><circle cx="9.5" cy="7" r="1" fill="#e04a2a" stroke="none"/><circle cx="13" cy="7" r="1" fill="#2e7fa4" stroke="none"/><circle cx="16" cy="19" r="6" stroke="#2e7fa4" stroke-width="2.5"/><path d="M12.5 19.5c1.5-1.5 2.5 1.5 4 0s2-1.5 3-0.5" stroke="#e04a2a" stroke-width="2.2"/></svg>',
   dashboard: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2.5"/><path d="M3 10h26"/><path d="M9 23v-6M16 23v-9M23 23v-4" stroke="#e04a2a" stroke-width="2.8"/></svg>',
   wallet: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V7l5 4h10l5-4v5"/><rect x="4" y="11" width="24" height="16" rx="3"/><path d="M20 17h8v5h-8a2.5 2.5 0 0 1 0-5z" fill="#e04a2a" stroke="currentColor"/><circle cx="22.5" cy="19.5" r="1" fill="#faf3e3" stroke="none"/></svg>',
   chat: '<svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15a11 11 0 1 1 3.2 7.8L4 27l1.5-5.2A10.9 10.9 0 0 1 5 15z"/><path d="M12 13h8M12 17.5h5" stroke="#2e7fa4" stroke-width="2.6"/><path d="M23 6l1 2.2L26.2 9l-2.2.8L23 12l-1-2.2L19.8 9l2.2-.8L23 6z" fill="#e04a2a" stroke="none"/></svg>',
@@ -360,7 +361,7 @@ function renderFeatured() {
     .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
     .join('');
   const ctaLabel = state.lang === 'en'
-    ? (featured.category === 'Live Demo' ? 'Open Live Demo' : 'Open GitHub Repo')
+    ? (featured.demoUrl && !featured.demoUrl.includes('github.com') ? 'Open Live Demo' : 'Open GitHub Repo')
     : (featured.ctaLabel || 'Buka Live Demo');
 
   els.featuredContent.innerHTML = `
@@ -429,7 +430,7 @@ function renderArchive() {
         .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
         .join('');
       const ctaLabel = state.lang === 'en'
-        ? (proj.category === 'Live Demo' ? 'Open Live Demo' : 'Open GitHub Repo')
+        ? (proj.demoUrl && !proj.demoUrl.includes('github.com') ? 'Open Live Demo' : 'Open GitHub Repo')
         : (proj.ctaLabel || 'Buka Live Demo');
       const repoBtn =
         proj.repoUrl && proj.repoUrl !== proj.demoUrl
