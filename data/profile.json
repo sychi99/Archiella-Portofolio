@@ -18,7 +18,7 @@
     "location": "Tasikmalaya, Indonesia | UTC+7 (WIB)",
     "availability": "Terbuka untuk Kolaborasi & Peluang Engineering",
     "summary": "Saya Abdul Muhaiminul Qudus, mahasiswa S1 Informatika di Universitas Siliwangi yang berfokus pada pengembangan aplikasi web full-stack, layanan otomasi, dan infrastruktur self-hosted.",
-    "aboutDetail": "Dalam setiap proyek, saya mengutamakan arsitektur yang ringan dan mudah dipelihara. Pengalaman saya mencakup pembuatan dashboard analitik tanpa dependensi eksternal, integrasi bot Discord dan WhatsApp, hingga migrasi backend portofolio ini ke Rust Axum dengan penggunaan memori sekitar 2 MB di VPS. Saya terbiasa menangani pengembangan dari tahap penulisan kode hingga deployment, autentikasi OAuth, dan penyesuaian antarmuka mobile.",
+    "aboutDetail": "Dalam setiap proyek, saya mengutamakan arsitektur yang ringan dan mudah dipelihara. Pengalaman saya mencakup pembuatan dashboard analitik tanpa dependensi eksternal, integrasi bot Discord dan WhatsApp, hingga migrasi backend portofolio ini ke Rust Axum agar tetap ringan dan cepat. Saya terbiasa menangani pengembangan dari tahap penulisan kode hingga deployment, autentikasi OAuth, dan penyesuaian antarmuka mobile.",
     "education": "S1 Informatika Universitas Siliwangi.",
     "educationSchool": "Universitas Siliwangi",
     "educationDegree": "Bachelor of Informatics (S1 Informatika)",
