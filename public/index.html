@@ -234,6 +234,60 @@
           <ul class="skill-cutouts" id="tools-list"></ul>
         </div>
       </div>
+
+      <!-- INTERACTIVE 3D DRAG-AND-DROP STACK WORKBENCH -->
+      <div class="paper-scrap scrap-wide workbench-wrap" id="stack-workbench" data-string-node="workbench">
+        <div class="washi-tape tape-blue" aria-hidden="true"></div>
+        <div class="workbench-head">
+          <div>
+            <p class="mono-label">INTERACTIVE 3D WORKBENCH</p>
+            <h3 class="scrap-heading" style="margin-bottom:0.25rem;">RAKIT <span class="hl-red">STACK</span> PROYEKMU</h3>
+            <p class="scrap-intro" style="margin-bottom:0;">Seret (drag) atau ketuk keping teknologi ke papan 3D di tengah untuk melihat kecocokan proyek &amp; arsitektur yang pernah saya bangun.</p>
+          </div>
+          <button type="button" class="mini-refresh-btn" id="btn-wb-reset">Reset Papan</button>
+        </div>
+
+        <div class="workbench-grid">
+          <div class="wb-palette" id="wb-palette" aria-label="Pilihan teknologi untuk diseret">
+            <button type="button" class="wb-token" draggable="true" data-token="Rust">Rust</button>
+            <button type="button" class="wb-token" draggable="true" data-token="Node.js">Node.js</button>
+            <button type="button" class="wb-token" draggable="true" data-token="React">React</button>
+            <button type="button" class="wb-token" draggable="true" data-token="TypeScript">TypeScript</button>
+            <button type="button" class="wb-token" draggable="true" data-token="JavaScript">JavaScript</button>
+            <button type="button" class="wb-token" draggable="true" data-token="SQLite">SQLite</button>
+            <button type="button" class="wb-token" draggable="true" data-token="Bot">Bot / WA / Discord</button>
+            <button type="button" class="wb-token" draggable="true" data-token="Python">Python / ML</button>
+          </div>
+
+          <div class="wb-board-stage" id="wb-dropzone" tabindex="0" role="region" aria-label="Papan 3D tempat menjatuhkan keping teknologi">
+            <div class="wb-board-3d" id="wb-board-3d">
+              <div class="wb-board-grid" aria-hidden="true"></div>
+              <div class="wb-board-label" id="wb-board-hint">TARIK ATAU KETUK KEPING KE SINI</div>
+              <div class="wb-placed-layer" id="wb-placed-layer"></div>
+            </div>
+          </div>
+
+          <aside class="wb-receipt" aria-label="Ringkasan kecocokan proyek">
+            <div class="wb-receipt-head">
+              <span class="mono-label">RINGKASAN STACK</span>
+              <span class="wb-receipt-count" id="wb-count">0 dipilih</span>
+            </div>
+            <ul class="wb-receipt-items" id="wb-receipt-items">
+              <li class="empty-note">Belum ada teknologi di papan 3D.</li>
+            </ul>
+            <div class="wb-match-box" id="wb-match-box">
+              <span class="mono-label">PROYEK RELEVAN</span>
+              <ul class="wb-match-list" id="wb-match-list">
+                <li class="empty-note">Pilih minimal 1 teknologi untuk mencocokkan studi kasus.</li>
+              </ul>
+            </div>
+            <div class="wb-receipt-foot">
+              <a href="#proyek" class="tactile-btn">Lihat Studi Kasus</a>
+              <a href="https://t.me/Archiellazt" target="_blank" rel="noopener noreferrer" class="tactile-btn tactile-btn-primary">Diskusi di Telegram</a>
+            </div>
+          </aside>
+        </div>
+      </div>
     </section>
 
     <!-- 4. HASIL KARYA / STUDI KASUS PROYEK -->

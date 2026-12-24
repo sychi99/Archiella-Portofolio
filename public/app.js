@@ -1023,5 +1023,164 @@ sync3dBodyClass();
 updateScroll3dTarget();
 stage3d.rafId = requestAnimationFrame(tick3dStage);
 
+// Scroll-driven 3D paper reveal ("one scroll at a time")
+if ('IntersectionObserver' in window) {
+  const revealTargets = document.querySelectorAll('.section-block .paper-scrap, .skill-panel, .dual-section .paper-scrap, .colophon-section .paper-scrap');
+  const revealObs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  );
+  revealTargets.forEach((el) => {
+    el.classList.add('reveal-3d');
+    revealObs.observe(el);
+  });
+}
+
+// Interactive 3D Drag-and-Drop Stack Workbench
+const wbPalette = document.getElementById('wb-palette');
+const wbDropzone = document.getElementById('wb-dropzone');
+const wbBoard3d = document.getElementById('wb-board-3d');
+const wbPlacedLayer = document.getElementById('wb-placed-layer');
+const wbBoardHint = document.getElementById('wb-board-hint');
+const wbCount = document.getElementById('wb-count');
+const wbReceiptItems = document.getElementById('wb-receipt-items');
+const wbMatchList = document.getElementById('wb-match-list');
+const btnWbReset = document.getElementById('btn-wb-reset');
+
+const wbSelected = [];
+
+const WB_NOTES = {
+  Rust: 'Axum + Tokio (~2.2 MB RAM)',
+  'Node.js': 'Zero-deps REST & SSR',
+  React: 'SPA & UI Interaktif',
+  TypeScript: 'Type-safe Backend/Frontend',
+  JavaScript: 'ES2024 Vanilla & DOM',
+  SQLite: 'Database Lokal Cepat',
+  Bot: 'Discord.js v14 & Baileys WA',
+  Python: 'Python & Machine Learning'
+};
+
+function renderWorkbench() {
+  if (!wbPlacedLayer || !wbReceiptItems || !wbMatchList) return;
+  if (wbCount) wbCount.textContent = `${wbSelected.length} dipilih`;
+  if (wbBoardHint) wbBoardHint.hidden = wbSelected.length > 0;
+
+  document.querySelectorAll('.wb-token').forEach((btn) => {
+    btn.classList.toggle('is-placed', wbSelected.includes(btn.dataset.token));
+  });
+
+  const rots = [-3, 2, -2, 3, -1.5, 2.5, -2.5, 1.5];
+  wbPlacedLayer.innerHTML = wbSelected
+    .map((tok, i) => `<button type="button" class="wb-chip-3d" data-remove-token="${escapeHtml(tok)}" style="--chip-rot:${rots[i % rots.length]}deg" title="Klik untuk lepas">${escapeHtml(tok)} &times;</button>`)
+    .join('');
+
+  if (!wbSelected.length) {
+    wbReceiptItems.innerHTML = '<li class="empty-note">Belum ada teknologi di papan 3D.</li>';
+    wbMatchList.innerHTML = '<li class="empty-note">Pilih minimal 1 teknologi untuk mencocokkan studi kasus.</li>';
+    return;
+  }
+
+  wbReceiptItems.innerHTML = wbSelected
+    .map((tok) => `<li><strong>${escapeHtml(tok)}</strong><span>${escapeHtml(WB_NOTES[tok] || 'Stack')}</span></li>`)
+    .join('');
+
+  const matched = state.projects.filter((proj) => {
+    const hay = `${proj.title} ${proj.summary} ${(proj.stack || []).join(' ')} ${proj.background || ''}`.toLowerCase();
+    return wbSelected.some((tok) => {
+      const k = tok.toLowerCase();
+      if (k === 'bot') return hay.includes('bot') || hay.includes('discord') || hay.includes('whatsapp');
+      if (k === 'rust') return hay.includes('vps') || hay.includes('zero') || hay.includes('node.js');
+      return hay.includes(k);
+    });
+  });
+
+  wbMatchList.innerHTML = matched.length
+    ? matched
+        .slice(0, 4)
+        .map((p) => `<li><a href="${escapeHtml(p.demoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)} &rarr;</a></li>`)
+        .join('')
+    : '<li><span>Siap dibangun custom sesuai stack pilihanmu!</span></li>';
+}
+
+function toggleWbToken(token) {
+  if (!token) return;
+  const idx = wbSelected.indexOf(token);
+  if (idx >= 0) {
+    wbSelected.splice(idx, 1);
+  } else {
+    wbSelected.push(token);
+  }
+  renderWorkbench();
+}
+
+function addWbToken(token) {
+  if (!token) return;
+  if (!wbSelected.includes(token)) {
+    wbSelected.push(token);
+    renderWorkbench();
+    showToast(`${token} dipasang ke papan 3D`);
+  }
+}
+
+wbPalette?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.wb-token');
+  if (!btn) return;
+  toggleWbToken(btn.dataset.token);
+});
+
+wbPalette?.addEventListener('dragstart', (e) => {
+  const btn = e.target.closest('.wb-token');
+  if (!btn || !e.dataTransfer) return;
+  e.dataTransfer.setData('text/plain', btn.dataset.token || '');
+  e.dataTransfer.effectAllowed = 'copy';
+});
+
+wbDropzone?.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  wbDropzone.classList.add('is-dragover');
+});
+
+wbDropzone?.addEventListener('dragleave', () => {
+  wbDropzone.classList.remove('is-dragover');
+});
+
+wbDropzone?.addEventListener('drop', (e) => {
+  e.preventDefault();
+  wbDropzone.classList.remove('is-dragover');
+  const token = e.dataTransfer?.getData('text/plain');
+  addWbToken(token);
+});
+
+wbDropzone?.addEventListener('pointermove', (e) => {
+  if (!state.mode3d || !wbBoard3d || e.pointerType !== 'mouse') return;
+  const rect = wbDropzone.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width - 0.5;
+  const ny = (e.clientY - rect.top) / rect.height - 0.5;
+  wbBoard3d.style.transform = `rotateX(${(12 - ny * 14).toFixed(1)}deg) rotateY(${(nx * 16).toFixed(1)}deg)`;
+});
+
+wbDropzone?.addEventListener('pointerleave', () => {
+  if (wbBoard3d) wbBoard3d.style.transform = '';
+});
+
+wbPlacedLayer?.addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-remove-token]');
+  if (!chip) return;
+  toggleWbToken(chip.dataset.removeToken);
+});
+
+btnWbReset?.addEventListener('click', () => {
+  wbSelected.length = 0;
+  renderWorkbench();
+  showToast('Papan 3D dikosongkan');
+});
+
 updateReadProgress();
 loadHub();
