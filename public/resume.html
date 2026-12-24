@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume | Abdul Muhaiminul Qudus</title>
+  <meta name="description" content="Curriculum Vitae of Abdul Muhaiminul Qudus styled in the CUT & PASTE paper-collage zine system.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .resume-wrap {
+      max-width: 900px;
+      margin: 1.5rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+
+    .resume-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .resume-sheet {
+      padding: 2.8rem 2.6rem 2.4rem;
+      transform: none;
+    }
+
+    .cv-header {
+      position: relative;
+      padding-bottom: 1.4rem;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .cv-stamp {
+      position: absolute;
+      top: -0.2rem;
+      right: 0;
+      border: 2.5px solid var(--red);
+      border-radius: var(--radius-md);
+      padding: 0.3rem 0.7rem;
+      color: var(--red-text);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transform: rotate(5deg);
+      background: rgba(250, 243, 227, 0.85);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .cv-eyebrow {
+      margin: 0 0 0.4rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blue-text);
+    }
+
+    .cv-name {
+      margin: 0 0 0.45rem;
+      font-family: var(--display);
+      font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+      line-height: 1.08;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 rgba(224, 74, 42, 0.22);
+      padding-right: 7rem;
+    }
+
+    .cv-subrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .cv-role {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--red-text);
+    }
+
+    .cv-location {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .cv-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    .cv-contacts a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--blue);
+    }
+
+    .cv-contacts a:hover {
+      color: var(--red-text);
+      border-bottom-color: var(--red);
+    }
+
+    .cv-section {
+      margin-top: 1.85rem;
+      padding-top: 1.4rem;
+      border-top: 2px dashed rgba(27, 21, 18, 0.28);
+    }
+
+    .cv-section:first-of-type {
+      margin-top: 1.4rem;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .cv-sec-title {
+      margin: 0 0 0.95rem;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .cv-summary {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .cv-entry {
+      background: var(--bg-paper);
+      border: 2px solid var(--ink);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .cv-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .cv-entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .cv-entry-title-group {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .cv-entry-title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .cv-entry-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue-text);
+    }
+
+    .cv-entry-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+
+    .cv-entry-links a {
+      color: var(--red-text);
+      font-weight: 700;
+    }
+
+    .cv-entry-desc {
+      margin: 0.25rem 0 0.5rem;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .cv-bullets {
+      margin: 0.45rem 0 0;
+      padding-left: 1.2rem;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .cv-bullets li {
+      margin-bottom: 0.25rem;
+    }
+
+    .cv-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 1.4rem;
+    }
+
+    .cv-skill-box {
+      background: var(--bg-paper);
+      border: 2px solid var(--ink);
+      padding: 0.85rem 1rem;
+    }
+
+    .cv-skill-box h3 {
+      margin: 0 0 0.3rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--red-text);
+    }
+
+    .cv-skill-box p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .cv-lang-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed rgba(27, 21, 18, 0.25);
+      font-size: 0.95rem;
+    }
+
+    .cv-lang-row:last-child {
+      border-bottom: none;
+    }
+
+    .cv-lang-level {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 720px) {
+      .resume-sheet {
+        padding: 2.2rem 1.2rem 1.8rem;
+      }
+
+      .cv-stamp {
+        position: static;
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        transform: rotate(2deg);
+      }
+
+      .cv-name {
+        padding-right: 0;
+      }
+
+      .cv-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background-color: var(--bg-paper) !important;
+        background-image:
+          linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) !important;
+        background-size: 24px 24px !important;
+        padding: 10mm 11mm !important;
+      }
+
+      .resume-topbar {
+        display: none !important;
+      }
+
+      .resume-wrap {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .resume-sheet {
+        background: var(--surface-paper) !important;
+        padding: 2.2rem 1.8rem 1.8rem !important;
+        box-shadow: 0 6px 16px rgba(27, 21, 18, 0.14) !important;
+      }
+
+      .cv-stamp {
+        position: absolute !important;
+        top: -0.15rem !important;
+        right: 0 !important;
+        margin-bottom: 0 !important;
+        transform: rotate(5deg) !important;
+        background: rgba(250, 243, 227, 0.9) !important;
+      }
+
+      .cv-name {
+        font-size: 2.05rem !important;
+        padding-right: 7rem !important;
+      }
+
+      .cv-section {
+        margin-top: 1.15rem !important;
+        padding-top: 0.95rem !important;
+      }
+
+      .cv-sec-title {
+        margin-bottom: 0.65rem !important;
+        font-size: 1.02rem !important;
+      }
+
+      .cv-entry {
+        background: var(--bg-paper) !important;
+        box-shadow: 2px 2px 0 var(--ink) !important;
+        padding: 0.72rem 0.9rem !important;
+        margin-bottom: 0.72rem !important;
+        break-inside: avoid;
+      }
+
+      .cv-skill-box {
+        background: var(--bg-paper) !important;
+        padding: 0.68rem 0.85rem !important;
+        break-inside: avoid;
+      }
+
+      .cv-two-col {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.75rem 1rem !important;
+      }
+
+      .cv-entry-desc,
+      .cv-bullets {
+        font-size: 0.86rem !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="resume-wrap">
+    <div class="resume-topbar">
+      <a href="/" class="tactile-btn">Kembali ke Portfolio Hub</a>
+      <button type="button" class="tactile-btn tactile-btn-primary" id="btn-print-pdf">Cetak / Simpan PDF</button>
+    </div>
+
+    <main class="paper-scrap resume-sheet" id="resume-sheet">
+      <div class="washi-tape tape-red" aria-hidden="true"></div>
+
+      <header class="cv-header">
+        <div class="cv-stamp" aria-label="Dokumen Resume">
+          <div>CURRICULUM</div>
+          <div>VITAE 2026</div>
+        </div>
+        <p class="cv-eyebrow">CURRICULUM VITAE</p>
+        <h1 class="cv-name" id="cv-name">Abdul Muhaiminul Qudus</h1>
+        <div class="cv-subrow">
+          <p class="cv-role" id="cv-role">Full-Stack Developer &amp; Self-Hosted Builder</p>
+          <p class="cv-location" id="cv-location">Tasikmalaya, Indonesia | UTC+7 (WIB)</p>
+        </div>
+        <div class="cv-contacts" id="cv-contacts">
+          <a href="mailto:abdulmuhaiminqudus@gmail.com">abdulmuhaiminqudus@gmail.com</a>
+          <a href="https://github.com/sychi99" target="_blank" rel="noopener noreferrer">github.com/sychi99</a>
+          <a href="https://archiella.is-a.dev" target="_blank" rel="noopener noreferrer">archiella.is-a.dev</a>
+        </div>
+      </header>
+
+      <section class="cv-section" aria-labelledby="sec-summary">
+        <h2 id="sec-summary" class="cv-sec-title"><span class="hl-red">SUMMARY</span></h2>
+        <p class="cv-summary" id="cv-summary">Memuat ringkasan profil...</p>
+      </section>
+
+      <section class="cv-section" aria-labelledby="sec-projects">
+        <h2 id="sec-projects" class="cv-sec-title">SELECTED <span class="hl-blue">PROJECTS</span></h2>
+        <div id="cv-projects"></div>
+      </section>
+
+      <section class="cv-section" aria-labelledby="sec-exp">
+        <h2 id="sec-exp" class="cv-sec-title"><span class="hl-red">EXPERIENCE</span></h2>
+        <div id="cv-experience"></div>
+      </section>
+
+      <section class="cv-section" aria-labelledby="sec-skills">
+        <h2 id="sec-skills" class="cv-sec-title">TECHNICAL <span class="hl-blue">SKILLS</span></h2>
+        <div class="cv-two-col" id="cv-skills"></div>
+      </section>
+
+      <section class="cv-section" aria-labelledby="sec-edu">
+        <h2 id="sec-edu" class="cv-sec-title"><span class="hl-red">EDUCATION</span></h2>
+        <div id="cv-education"></div>
+      </section>
+
+      <section class="cv-section" aria-label="Certificates and Languages">
+        <div class="cv-two-col">
+          <div>
+            <h2 class="cv-sec-title"><span class="hl-blue">CERTIFICATES</span></h2>
+            <div id="cv-certificates"></div>
+          </div>
+          <div>
+            <h2 class="cv-sec-title"><span class="hl-red">LANGUAGES</span></h2>
+            <div id="cv-languages"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function shortHost(url) {
+      return String(url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    }
+
+    document.getElementById('btn-print-pdf').addEventListener('click', () => {
+      window.print();
+    });
+
+    async function loadResume() {
+      try {
+        const res = await fetch('/api/hub');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const profile = data.profile || {};
+        const owner = profile.owner || {};
+        const contact = profile.contact || {};
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+
+        document.title = `Resume | ${owner.fullName || 'Abdul Muhaiminul Qudus'}`;
+        document.getElementById('cv-name').textContent = owner.fullName || 'Abdul Muhaiminul Qudus';
+        document.getElementById('cv-role').textContent = owner.role || 'Full-Stack Web Developer';
+        document.getElementById('cv-location').textContent = owner.location || 'Indonesia | UTC+7 (WIB)';
+        document.getElementById('cv-summary').textContent = owner.summary || '';
+
+        const contactItems = [];
+        if (contact.email) {
+          contactItems.push(`<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>`);
+        }
+        if (contact.telegram) {
+          contactItems.push(`<a href="${esc(contact.telegram)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.telegram))}</a>`);
+        }
+        if (contact.github) {
+          contactItems.push(`<a href="${esc(contact.github)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.github))}</a>`);
+        }
+        if (contact.website) {
+          contactItems.push(`<a href="${esc(contact.website)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(contact.website))}</a>`);
+        }
+        if (contactItems.length) {
+          document.getElementById('cv-contacts').innerHTML = contactItems.join('<span class="cut-mark" aria-hidden="true">/</span>');
+        }
+
+        const selected = projects.filter((p) => p.category === 'GitHub Project').slice(0, 4);
+        const list = selected.length ? selected : projects.slice(0, 4);
+        document.getElementById('cv-projects').innerHTML = list.map((p) => {
+          const links = [];
+          if (p.demoUrl && p.demoUrl.startsWith('http') && p.demoUrl !== p.repoUrl) {
+            links.push(`<a href="${esc(p.demoUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(p.demoUrl))}</a>`);
+          }
+          if (p.repoUrl) {
+            links.push(`<a href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(p.repoUrl))}</a>`);
+          }
+          const stacks = (p.stack || []).map((st) => `<span class="stack-tag">${esc(st)}</span>`).join('');
+          const bullets = [p.background, p.roleProcess, p.impact].filter(Boolean);
+          return `
+            <article class="cv-entry">
+              <div class="cv-entry-head">
+                <div class="cv-entry-title-group">
+                  <h3 class="cv-entry-title">${esc(p.title)}</h3>
+                  <span class="cv-entry-tag">${esc(p.category || 'Project')}</span>
+                </div>
+                <div class="cv-entry-links">${links.join('')}</div>
+              </div>
+              <p class="cv-entry-desc">${esc(p.summary)}</p>
+              <div class="stack-row" style="margin-bottom:0.4rem;">${stacks}</div>
+              ${bullets.length ? `<ul class="cv-bullets">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+            </article>
+          `;
+        }).join('');
+
+        const expList = Array.isArray(profile.resumeExperience) ? profile.resumeExperience : [];
+        document.getElementById('cv-experience').innerHTML = expList.length
+          ? expList.map((e) => `
+              <article class="cv-entry">
+                <div class="cv-entry-head">
+                  <div class="cv-entry-title-group">
+                    <h3 class="cv-entry-title">${esc(e.org)}</h3>
+                    <span class="cv-entry-tag">${esc(e.title)}</span>
+                  </div>
+                  <span class="cv-entry-tag">${esc(e.period)}</span>
+                </div>
+                <p class="cv-entry-desc" style="margin-bottom:0;">${esc(e.description)}</p>
+              </article>
+            `).join('')
+          : `<p class="empty-note">${esc(owner.experience || 'Belum ada pengalaman tercatat.')}</p>`;
+
+        const rs = profile.resumeSkills || {};
+        document.getElementById('cv-skills').innerHTML = `
+          <div class="cv-skill-box"><h3>Languages</h3><p>${esc(rs.languages || 'TypeScript, JavaScript, HTML5, CSS3')}</p></div>
+          <div class="cv-skill-box"><h3>Frameworks &amp; Runtime</h3><p>${esc(rs.frameworks || 'Node.js, Express, React')}</p></div>
+          <div class="cv-skill-box"><h3>Database &amp; Data</h3><p>${esc(rs.database || 'SQLite')}</p></div>
+          <div class="cv-skill-box"><h3>Tools &amp; Infrastructure</h3><p>${esc(rs.tools || 'Git, Docker, Linux VPS, Vercel')}</p></div>
+        `;
+
+        document.getElementById('cv-education').innerHTML = `
+          <article class="cv-entry">
+            <div class="cv-entry-head" style="margin-bottom:0;">
+              <div>
+                <h3 class="cv-entry-title">${esc(owner.educationSchool || 'Universitas Siliwangi')}</h3>
+                <p class="cv-entry-desc" style="margin:0.2rem 0 0;">${esc(owner.educationDegree || 'Bachelor of Informatics (S1 Informatika)')}</p>
+              </div>
+              <span class="cv-entry-tag">${esc(owner.educationPeriod || 'Present')}</span>
+            </div>
+          </article>
+        `;
+
+        const certs = Array.isArray(profile.achievements) ? profile.achievements : [];
+        document.getElementById('cv-certificates').innerHTML = certs.length
+          ? certs.map((c) => `
+              <div class="cv-skill-box" style="margin-bottom:0.65rem;">
+                <h3>${esc(c.title)}</h3>
+                <p>${esc(c.issuer)} (${esc(c.year || '')})</p>
+                ${c.credentialUrl ? `<p style="margin-top:0.25rem;font-family:var(--mono);font-size:0.72rem;"><a href="${esc(c.credentialUrl)}" target="_blank" rel="noopener noreferrer">${esc(shortHost(c.credentialUrl))}</a></p>` : ''}
+              </div>
+            `).join('')
+          : '<p class="empty-note">Belum ada sertifikat yang dipublikasikan.</p>';
+
+        const langs = Array.isArray(profile.languagesSpoken) ? profile.languagesSpoken : [
+          { name: 'Bahasa Indonesia', level: 'Native' },
+          { name: 'English', level: 'Working Proficiency' }
+        ];
+        document.getElementById('cv-languages').innerHTML = `
+          <div class="cv-skill-box">
+            ${langs.map((l) => `
+              <div class="cv-lang-row">
+                <strong>${esc(l.name)}</strong>
+                <span class="cv-lang-level">${esc(l.level)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } catch {
+        document.getElementById('cv-summary').textContent = 'Gagal memuat data resume dari server.';
+      }
+    }
+
+    loadResume();
+  </script>
+</body>
+</html>

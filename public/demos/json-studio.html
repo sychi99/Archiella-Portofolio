@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 02: JSON &amp; API Scrapbook | CUT &amp; PASTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .demo-shell { max-width: 900px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .demo-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .code-area { width: 100%; min-height: 260px; font-family: var(--mono); font-size: 0.85rem; padding: 0.85rem; border: 2px solid var(--ink); background: #fff; color: var(--ink); resize: vertical; }
+    .tool-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-top">
+      <a href="/" class="tactile-btn">Kembali ke Hub</a>
+      <span class="mono-label">LIVE DEMO 02 / JSON + LIVE API</span>
+    </div>
+
+    <section class="paper-scrap">
+      <div class="washi-tape tape-blue" aria-hidden="true"></div>
+      <h1 class="scrap-heading">JSON &amp; API <span class="hl-blue">SCRAPBOOK</span></h1>
+      <p class="scrap-intro">Format, validasi, dan minify JSON secara lokal, atau tarik payload live langsung dari endpoint <code>/api/status</code> server VPS ini.</p>
+
+      <label for="json-input" class="field-label">PAYLOAD JSON</label>
+      <textarea id="json-input" class="code-area" spellcheck="false">{"project":"CUT & PASTE Hub","runtime":"Node.js","dependencies":0,"status":"ready"}</textarea>
+
+      <div class="tool-bar">
+        <button type="button" class="tactile-btn tactile-btn-primary" id="btn-format">Rapikan (2 Spasi)</button>
+        <button type="button" class="tactile-btn" id="btn-minify">Minify</button>
+        <button type="button" class="tactile-btn" id="btn-fetch-vps">Ambil /api/status Live</button>
+        <button type="button" class="tactile-btn" id="btn-copy">Salin Hasil</button>
+      </div>
+
+      <p id="json-feedback" class="form-feedback" role="status" aria-live="polite">Siap memproses JSON.</p>
+    </section>
+  </main>
+
+  <script>
+    const inputEl = document.getElementById('json-input');
+    const feedbackEl = document.getElementById('json-feedback');
+
+    function setMsg(msg, isError = false) {
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.toggle('is-error', isError);
+    }
+
+    document.getElementById('btn-format').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(inputEl.value);
+        inputEl.value = JSON.stringify(parsed, null, 2);
+        setMsg(`Valid JSON (${inputEl.value.length} karakter).`);
+      } catch (err) {
+        setMsg(`JSON tidak valid: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('btn-minify').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(inputEl.value);
+        inputEl.value = JSON.stringify(parsed);
+        setMsg(`Berhasil diminify (${inputEl.value.length} karakter).`);
+      } catch (err) {
+        setMsg(`JSON tidak valid: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('btn-fetch-vps').addEventListener('click', async () => {
+      setMsg('Mengambil data dari /api/status...');
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        inputEl.value = JSON.stringify(data, null, 2);
+        setMsg(`Live response diterima pada ${new Date().toLocaleTimeString('id-ID')}.`);
+      } catch (err) {
+        setMsg(`Gagal menghubungi API: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(inputEl.value);
+        setMsg('Payload berhasil disalin ke clipboard.');
+      } catch {
+        setMsg('Clipboard tidak tersedia di browser ini.', true);
+      }
+    });
+  </script>
+</body>
+</html>

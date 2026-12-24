@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 03: Mahasiswa Survival Budget | CUT &amp; PASTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .demo-shell { max-width: 860px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .demo-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0 1.25rem; }
+    .summary-box { background: var(--bg-paper); border: 2px solid var(--ink); padding: 0.75rem; }
+    .summary-box strong { display: block; font-family: var(--mono); font-size: 1.05rem; margin-top: 0.25rem; }
+    .expense-list { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .expense-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0.75rem; background: var(--bg-paper); border: 1.5px solid var(--ink); font-family: var(--mono); font-size: 0.82rem; }
+    @media (max-width: 640px) { .summary-strip { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-top">
+      <a href="/" class="tactile-btn">Kembali ke Hub</a>
+      <span class="mono-label">LIVE DEMO 03 / CSV EXPORT</span>
+    </div>
+
+    <section class="paper-scrap">
+      <div class="washi-tape tape-cream" aria-hidden="true"></div>
+      <h1 class="scrap-heading">SURVIVAL <span class="hl-red">BUDGET</span></h1>
+      <p class="scrap-intro">Catat pengeluaran harian anak kos, pantau sisa budget bulanan, dan unduh rekapnya sebagai file CSV.</p>
+
+      <div class="field-group" style="max-width: 260px;">
+        <label for="monthly-limit" class="field-label">BUDGET BULANAN (RP)</label>
+        <input id="monthly-limit" type="number" min="0" step="50000" value="1500000" style="padding:0.45rem;border:2px solid var(--ink);font-family:var(--mono);background:#fff;">
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-box"><span class="mono-label">TOTAL KELUAR</span><strong id="sum-spent">Rp 0</strong></div>
+        <div class="summary-box"><span class="mono-label">SISA BUDGET</span><strong id="sum-left">Rp 1.500.000</strong></div>
+        <div class="summary-box"><span class="mono-label">JUMLAH CATATAN</span><strong id="sum-count">0 item</strong></div>
+      </div>
+
+      <form id="expense-form" class="zine-form">
+        <div class="field-row">
+          <div class="field-group">
+            <label for="exp-name" class="field-label">KEPERLUAN</label>
+            <input id="exp-name" type="text" maxlength="60" placeholder="Misal: Print revisi + jilid" required>
+          </div>
+          <div class="field-group">
+            <label for="exp-amount" class="field-label">NOMINAL (RP)</label>
+            <input id="exp-amount" type="number" min="100" step="500" placeholder="15000" required>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="submit" class="tactile-btn tactile-btn-primary">Catat Pengeluaran</button>
+          <button type="button" class="tactile-btn" id="btn-export-csv">Unduh CSV</button>
+        </div>
+      </form>
+
+      <ul id="expense-list" class="expense-list" aria-label="Daftar pengeluaran"></ul>
+    </section>
+  </main>
+
+  <script>
+    const KEY = 'cutpaste_budget_v1';
+    const state = JSON.parse(localStorage.getItem(KEY) || '{"limit":1500000,"items":[]}');
+
+    const limitEl = document.getElementById('monthly-limit');
+    const spentEl = document.getElementById('sum-spent');
+    const leftEl = document.getElementById('sum-left');
+    const countEl = document.getElementById('sum-count');
+    const listEl = document.getElementById('expense-list');
+    const formEl = document.getElementById('expense-form');
+
+    limitEl.value = state.limit;
+
+    function rp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const total = state.items.reduce((acc, it) => acc + it.amount, 0);
+      const left = state.limit - total;
+      spentEl.textContent = rp(total);
+      leftEl.textContent = rp(left);
+      leftEl.style.color = left < 0 ? 'var(--red-text)' : 'var(--ink)';
+      countEl.textContent = `${state.items.length} item`;
+
+      if (!state.items.length) {
+        listEl.innerHTML = '<li class="empty-note">Belum ada pengeluaran tercatat.</li>';
+        return;
+      }
+      listEl.innerHTML = state.items.map((it, i) => `
+        <li class="expense-row">
+          <span>${it.name.replace(/</g, '&lt;')} (${it.date})</span>
+          <span>
+            <strong>${rp(it.amount)}</strong>
+            <button type="button" class="mini-refresh-btn" data-del="${i}" style="margin-left:0.5rem;">Hapus</button>
+          </span>
+        </li>
+      `).join('');
+    }
+
+    limitEl.addEventListener('input', () => {
+      state.limit = Math.max(0, Number(limitEl.value) || 0);
+      save();
+      render();
+    });
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('exp-name').value.trim();
+      const amount = Number(document.getElementById('exp-amount').value);
+      if (!name || amount <= 0) return;
+      state.items.unshift({
+        name,
+        amount,
+        date: new Date().toLocaleDateString('id-ID')
+      });
+      formEl.reset();
+      save();
+      render();
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del]');
+      if (!btn) return;
+      state.items.splice(Number(btn.dataset.del), 1);
+      save();
+      render();
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [['Tanggal', 'Keperluan', 'Nominal'], ...state.items.map((i) => [i.date, `"${i.name.replace(/"/g, '""')}"`, i.amount])];
+      const csv = rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'survival-budget.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1027 @@
+'use strict';
+
+const state = {
+  profile: null,
+  projects: [],
+  analytics: { totalViews: 0, demoClicks: {} },
+  notes: [],
+  pings: {},
+  activeFilter: 'all',
+  redStringOn: false,
+  shuffled: false,
+  deckMode: true,
+  mode3d: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  toastTimer: null,
+  auth: { user: null, providers: { github: false, google: false } }
+};
+
+const els = {
+  globalStatus: document.getElementById('global-status'),
+  brandLeft: document.getElementById('brand-left'),
+  brandRight: document.getElementById('brand-right'),
+  brandSubtitle: document.getElementById('brand-subtitle'),
+  stampTop: document.getElementById('stamp-top'),
+  stampBottom: document.getElementById('stamp-bottom'),
+  coverFullname: document.getElementById('cover-fullname'),
+  coverRole: document.getElementById('cover-role'),
+  tickerStrip: document.getElementById('ticker-strip'),
+  featuredContent: document.getElementById('featured-content'),
+  hubIndexList: document.getElementById('hub-index-list'),
+  tocProjCount: document.getElementById('toc-proj-count'),
+  tocAchCount: document.getElementById('toc-ach-count'),
+  tocNoteCount: document.getElementById('toc-note-count'),
+  projectsGrid: document.getElementById('projects-grid'),
+  filterBar: document.getElementById('filter-bar'),
+  achievementsList: document.getElementById('achievements-list'),
+  notesList: document.getElementById('notes-list'),
+  noteAuthGate: document.getElementById('note-auth-gate'),
+  noteAuthUser: document.getElementById('note-auth-user'),
+  authUserAvatar: document.getElementById('auth-user-avatar'),
+  authUserName: document.getElementById('auth-user-name'),
+  authUserProvider: document.getElementById('auth-user-provider'),
+  btnLoginGoogle: document.getElementById('btn-login-google'),
+  btnLoginGithub: document.getElementById('btn-login-github'),
+  btnLogoutAuth: document.getElementById('btn-logout-auth'),
+  authGateHint: document.getElementById('auth-gate-hint'),
+  noteForm: document.getElementById('note-form'),
+  noteFeedback: document.getElementById('note-feedback'),
+  btnSubmitNote: document.getElementById('btn-submit-note'),
+  statRam: document.getElementById('stat-ram'),
+  statRss: document.getElementById('stat-rss'),
+  statUptime: document.getElementById('stat-uptime'),
+  statViews: document.getElementById('stat-views'),
+  ownerAvailability: document.getElementById('owner-availability'),
+  ownerRole: document.getElementById('owner-role'),
+  ownerSummary: document.getElementById('owner-summary'),
+  ownerEducation: document.getElementById('owner-education'),
+  ownerExperience: document.getElementById('owner-experience'),
+  ownerCareer: document.getElementById('owner-career'),
+  ownerValue: document.getElementById('owner-value'),
+  hardSkillsList: document.getElementById('hard-skills-list'),
+  softSkillsList: document.getElementById('soft-skills-list'),
+  toolsList: document.getElementById('tools-list'),
+  contactEmail: document.getElementById('contact-email'),
+  linkMailto: document.getElementById('link-mailto'),
+  linkTelegram: document.getElementById('link-telegram'),
+  linkGithub: document.getElementById('link-github'),
+  linkInstagram: document.getElementById('link-instagram'),
+  linkTiktok: document.getElementById('link-tiktok'),
+  linkDiscord: document.getElementById('link-discord'),
+  linkLinkedin: document.getElementById('link-linkedin'),
+  linkWebsite: document.getElementById('link-website'),
+  btnCopyEmail: document.getElementById('btn-copy-email'),
+  copyFeedback: document.getElementById('copy-feedback'),
+  btnRedString: document.getElementById('btn-red-string'),
+  btn3dMode: document.getElementById('btn-3d-mode'),
+  btnShuffle: document.getElementById('btn-shuffle'),
+  btnPingAll: document.getElementById('btn-ping-all'),
+  pingSummaryLabel: document.getElementById('ping-summary-label'),
+  btnRefreshStatus: document.getElementById('btn-refresh-status'),
+  redStringLayer: document.getElementById('red-string-layer'),
+  hero3dStage: document.getElementById('hero-3d-stage'),
+  zine3dStack: document.getElementById('zine-3d-stack'),
+  teleRotx: document.getElementById('tele-rotx'),
+  teleRoty: document.getElementById('tele-roty'),
+  teleDepth: document.getElementById('tele-depth'),
+  readProgress: document.getElementById('read-progress'),
+  zineToast: document.getElementById('zine-toast'),
+  mobileDock: document.getElementById('mobile-dock'),
+  btnMobileSheet: document.getElementById('btn-mobile-sheet'),
+  sheetBackdrop: document.getElementById('mobile-sheet-backdrop'),
+  btnCloseSheet: document.getElementById('btn-close-sheet'),
+  sheetBtnRedString: document.getElementById('sheet-btn-red-string'),
+  sheetBtnShuffle: document.getElementById('sheet-btn-shuffle'),
+  sheetBtnPing: document.getElementById('sheet-btn-ping'),
+  btnDeckPrev: document.getElementById('btn-deck-prev'),
+  btnDeckNext: document.getElementById('btn-deck-next'),
+  btnDeckMode: document.getElementById('btn-deck-mode'),
+  deckCounter: document.getElementById('deck-counter')
+};
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatUptime(totalSeconds) {
+  const sec = Math.max(0, Number(totalSeconds) || 0);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${h}j ${m}m`;
+  if (m > 0) return `${m}m ${s}d`;
+  return `${s} detik`;
+}
+
+function showBanner(message, isError = false) {
+  els.globalStatus.textContent = message;
+  els.globalStatus.classList.toggle('is-error', isError);
+  els.globalStatus.hidden = false;
+}
+
+function hideBanner() {
+  els.globalStatus.hidden = true;
+}
+
+function showToast(message) {
+  if (!els.zineToast) return;
+  els.zineToast.textContent = message;
+  els.zineToast.hidden = false;
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => {
+    els.zineToast.hidden = true;
+  }, 2400);
+}
+
+function updateReadProgress() {
+  if (!els.readProgress) return;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+  els.readProgress.style.width = `${pct.toFixed(1)}%`;
+}
+
+function updateDeckCounter() {
+  if (!els.deckCounter || !els.projectsGrid) return;
+  const cards = Array.from(els.projectsGrid.querySelectorAll('.paper-scrap'));
+  if (!cards.length) {
+    els.deckCounter.textContent = '0 / 0';
+    return;
+  }
+  if (!state.deckMode) {
+    els.deckCounter.textContent = `${cards.length} karya`;
+    return;
+  }
+  const containerCenter = els.projectsGrid.scrollLeft + els.projectsGrid.clientWidth / 2;
+  let closestIdx = 0;
+  let minDist = Infinity;
+  cards.forEach((card, idx) => {
+    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+    const dist = Math.abs(cardCenter - containerCenter);
+    if (dist < minDist) {
+      minDist = dist;
+      closestIdx = idx;
+    }
+  });
+  els.deckCounter.textContent = `${closestIdx + 1} / ${cards.length}`;
+}
+
+function scrollDeckBy(direction) {
+  const cards = Array.from(els.projectsGrid.querySelectorAll('.paper-scrap'));
+  if (!cards.length) return;
+  const cardWidth = cards[0].offsetWidth + 16;
+  els.projectsGrid.scrollBy({ left: direction * cardWidth, behavior: 'smooth' });
+}
+
+function openMobileSheet() {
+  if (!els.sheetBackdrop) return;
+  els.sheetBackdrop.hidden = false;
+  els.btnMobileSheet?.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMobileSheet() {
+  if (!els.sheetBackdrop) return;
+  els.sheetBackdrop.hidden = true;
+  els.btnMobileSheet?.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+function renderProfile() {
+  const p = state.profile;
+  if (!p) return;
+
+  els.brandLeft.textContent = p.brandLeft || 'CUT';
+  els.brandRight.textContent = p.brandRight || 'PASTE';
+  els.brandSubtitle.textContent = p.subtitle || 'LIVE DEMO & PORTFOLIO HUB';
+  els.stampTop.textContent = p.stampTop || 'ISSUE 01';
+  els.stampBottom.textContent = p.stampBottom || 'LIVE ON VPS';
+
+  const owner = p.owner || {};
+  els.coverFullname.textContent = owner.fullName || owner.shortName || 'sychi99';
+  els.coverRole.textContent = owner.role || 'Full-Stack Developer';
+  els.ownerAvailability.textContent = owner.availability || 'Tersedia';
+  els.ownerRole.textContent = owner.role || '';
+  els.ownerSummary.textContent = owner.summary || '';
+  els.ownerEducation.textContent = owner.education || 'Belum diisi di data/profile.json';
+  els.ownerExperience.textContent = owner.experience || '';
+  els.ownerCareer.textContent = owner.careerInterest || '';
+  els.ownerValue.textContent = owner.valueProposition || '';
+
+  if (Array.isArray(p.tickerItems) && p.tickerItems.length) {
+    els.tickerStrip.innerHTML = p.tickerItems
+      .map((item, idx) => {
+        const cls = idx === 2 ? ' class="ticker-accent"' : '';
+        const sep = idx < p.tickerItems.length - 1 ? '<span class="cut-mark" aria-hidden="true">/</span>' : '';
+        return `<span${cls}>${escapeHtml(item)}</span>${sep}`;
+      })
+      .join('');
+  }
+
+  const skills = p.skills || {};
+  const hard = Array.isArray(skills.hard) ? skills.hard : [];
+  const soft = Array.isArray(skills.soft) ? skills.soft : [];
+  const tools = Array.isArray(skills.tools) ? skills.tools : [];
+
+  els.hardSkillsList.innerHTML = hard.length
+    ? hard.map((s) => `<li class="skill-cutout" role="button" tabindex="0" data-skill="${escapeHtml(s)}">${escapeHtml(s)}</li>`).join('')
+    : '<li class="empty-note">Belum ada hard skills.</li>';
+
+  els.softSkillsList.innerHTML = soft.length
+    ? soft.map((s) => `<li>${escapeHtml(s)}</li>`).join('')
+    : '<li class="empty-note">Belum ada soft skills.</li>';
+
+  els.toolsList.innerHTML = tools.length
+    ? tools.map((s) => `<li class="skill-cutout" role="button" tabindex="0" data-skill="${escapeHtml(s)}">${escapeHtml(s)}</li>`).join('')
+    : '<li class="empty-note">Belum ada daftar tools.</li>';
+
+  const contact = p.contact || {};
+  els.contactEmail.textContent = contact.email || '[Belum diisi]';
+  els.linkMailto.href = `mailto:${(contact.email || '').replace(/^\[|\]$/g, '')}`;
+  if (els.linkTelegram && contact.telegram) {
+    els.linkTelegram.href = contact.telegram;
+  }
+  if (contact.github && els.linkGithub) els.linkGithub.href = contact.github;
+  if (contact.instagram && els.linkInstagram) els.linkInstagram.href = contact.instagram;
+  if (contact.tiktok && els.linkTiktok) els.linkTiktok.href = contact.tiktok;
+  if (contact.discord && els.linkDiscord) els.linkDiscord.href = contact.discord;
+  if (contact.linkedin && els.linkLinkedin) els.linkLinkedin.href = contact.linkedin;
+  if (contact.website && els.linkWebsite) els.linkWebsite.href = contact.website;
+
+  renderAchievements();
+}
+
+function renderAchievements() {
+  const list = Array.isArray(state.profile?.achievements) ? state.profile.achievements : [];
+  els.tocAchCount.textContent = `${list.length} item`;
+
+  if (!list.length) {
+    els.achievementsList.innerHTML =
+      '<li class="empty-note">Belum ada pencapaian atau sertifikasi yang dipublikasikan.</li>';
+    return;
+  }
+
+  els.achievementsList.innerHTML = list
+    .map((item) => {
+      const linkHtml = item.credentialUrl
+        ? `<a href="${escapeHtml(item.credentialUrl)}" target="_blank" rel="noopener noreferrer">Lihat Kredensial</a>`
+        : '';
+      return `
+        <li class="achievement-card">
+          <p class="achievement-title">${escapeHtml(item.title)}</p>
+          <div class="achievement-meta">
+            <span>${escapeHtml(item.issuer)} (${escapeHtml(item.year || '')})</span>
+            ${linkHtml}
+          </div>
+        </li>
+      `;
+    })
+    .join('');
+}
+
+function renderTelemetry(status) {
+  if (!status || !status.memory) return;
+  els.statRam.textContent = `${status.memory.systemUsedGb} / ${status.memory.systemTotalGb} GB (${status.memory.systemUsedPercent}%)`;
+  els.statRss.textContent = `${status.memory.processRssMb} MB`;
+  els.statUptime.textContent = formatUptime(status.uptimeSeconds);
+  els.statViews.textContent = String(state.analytics.totalViews || 0);
+}
+
+function pingBadgeHtml(projectId) {
+  const ping = state.pings[projectId];
+  if (!ping) return '<span class="ping-pill">Belum dicek</span>';
+  if (ping.ok) {
+    return `<span class="ping-pill is-up">HTTP ${ping.statusCode} (${ping.latencyMs} ms)</span>`;
+  }
+  return `<span class="ping-pill is-down">Offline (${escapeHtml(ping.error || ping.statusCode)})</span>`;
+}
+
+function renderFeatured() {
+  const featured = state.projects.find((p) => p.featured) || state.projects[0];
+  if (!featured) {
+    els.featuredContent.innerHTML = '<p class="empty-note">Belum ada proyek di data/projects.json.</p>';
+    return;
+  }
+
+  const artClass = `art-${featured.artStyle || 'split-circle'}`;
+  const stacks = (featured.stack || [])
+    .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
+    .join('');
+  const ctaLabel = featured.ctaLabel || 'Buka Live Demo';
+
+  els.featuredContent.innerHTML = `
+    <div class="print-cover ${escapeHtml(artClass)}">
+      <span class="cover-badge">${escapeHtml(featured.category || 'Proyek Unggulan')}</span>
+      <span class="cover-num">${escapeHtml(featured.number || '01')}</span>
+    </div>
+    <h2 class="card-title">${escapeHtml(featured.title)}</h2>
+    <p class="card-summary">${escapeHtml(featured.summary)}</p>
+    <div class="stack-row">${stacks}</div>
+    <div class="card-actions">
+      <a class="tactile-btn tactile-btn-primary demo-launch-link" data-project-id="${escapeHtml(featured.id)}" href="${escapeHtml(featured.demoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)}</a>
+      ${pingBadgeHtml(featured.id)}
+    </div>
+  `;
+}
+
+function renderIndex() {
+  els.tocProjCount.textContent = `${state.projects.length} karya`;
+  if (!state.projects.length) {
+    els.hubIndexList.innerHTML = '<li class="empty-note">Belum ada proyek terdaftar.</li>';
+    return;
+  }
+
+  els.hubIndexList.innerHTML = state.projects
+    .map((proj) => {
+      const clicks = state.analytics.demoClicks?.[proj.id] || 0;
+      return `
+        <li class="index-item">
+          <a class="demo-launch-link" data-project-id="${escapeHtml(proj.id)}" href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer">
+            ${escapeHtml(proj.number)}. ${escapeHtml(proj.title)}
+          </a>
+          <span class="index-meta">${clicks} klik</span>
+        </li>
+      `;
+    })
+    .join('');
+}
+
+function renderFilters() {
+  const categories = Array.from(new Set(state.projects.map((p) => p.category).filter(Boolean)));
+  const buttons = [
+    `<button type="button" class="filter-chip ${state.activeFilter === 'all' ? 'is-active' : ''}" data-filter="all">Semua (${state.projects.length})</button>`,
+    ...categories.map(
+      (cat) =>
+        `<button type="button" class="filter-chip ${state.activeFilter === cat ? 'is-active' : ''}" data-filter="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+    )
+  ];
+  els.filterBar.innerHTML = buttons.join('');
+}
+
+function renderArchive() {
+  const list =
+    state.activeFilter === 'all'
+      ? state.projects
+      : state.projects.filter((p) => p.category === state.activeFilter);
+
+  if (!list.length) {
+    els.projectsGrid.innerHTML = '<p class="empty-note">Tidak ada proyek pada kategori ini.</p>';
+    return;
+  }
+
+  els.projectsGrid.innerHTML = list
+    .map((proj) => {
+      const tapeClass = `tape-${proj.tapeColor || 'blue'}`;
+      const artClass = `art-${proj.artStyle || 'halftone-grid'}`;
+      const stacks = (proj.stack || [])
+        .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
+        .join('');
+      const ctaLabel = proj.ctaLabel || 'Buka Live Demo';
+      const repoBtn =
+        proj.repoUrl && proj.repoUrl !== proj.demoUrl
+          ? `<a class="tactile-btn" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer">Kode Sumber</a>`
+          : '';
+
+      const caseStudyHtml =
+        proj.background || proj.roleProcess || proj.impact
+          ? `
+            <details class="case-details">
+              <summary>Lihat Studi Kasus (Latar Belakang, Peran, Dampak)</summary>
+              <dl class="case-dl">
+                ${proj.background ? `<div><dt>Latar Belakang &amp; Tujuan</dt><dd>${escapeHtml(proj.background)}</dd></div>` : ''}
+                ${proj.roleProcess ? `<div><dt>Peran &amp; Proses Kerja</dt><dd>${escapeHtml(proj.roleProcess)}</dd></div>` : ''}
+                ${proj.impact ? `<div><dt>Hasil / Dampak</dt><dd>${escapeHtml(proj.impact)}</dd></div>` : ''}
+              </dl>
+            </details>
+          `
+          : '';
+
+      return `
+        <article class="paper-scrap" data-string-node="proj-${escapeHtml(proj.id)}">
+          <div class="washi-tape ${escapeHtml(tapeClass)}" aria-hidden="true"></div>
+          <div class="print-cover ${escapeHtml(artClass)}">
+            <span class="cover-badge">${escapeHtml(proj.category || 'Live Demo')}</span>
+            <span class="cover-num">${escapeHtml(proj.number || '00')}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(proj.title)}</h3>
+          <p class="card-summary">${escapeHtml(proj.summary)}</p>
+          <div class="stack-row">${stacks}</div>
+          ${caseStudyHtml}
+          <div class="card-actions">
+            <a class="tactile-btn tactile-btn-primary demo-launch-link" data-project-id="${escapeHtml(proj.id)}" href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)}</a>
+            ${repoBtn}
+            ${pingBadgeHtml(proj.id)}
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  if (state.redStringOn) {
+    drawRedStrings();
+  }
+  updateDeckCounter();
+}
+
+function renderNotes() {
+  els.tocNoteCount.textContent = `${state.notes.length} ulasan`;
+  if (!state.notes.length) {
+    els.notesList.innerHTML = '<li class="empty-note">Belum ada testimoni atau rekomendasi.</li>';
+    return;
+  }
+
+  els.notesList.innerHTML = state.notes
+    .slice(0, 8)
+    .map((n) => {
+      const dateStr = n.createdAt
+        ? new Date(n.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+        : '';
+      const providerBadge = n.provider
+        ? `<span class="provider-badge">${escapeHtml(n.provider)}</span>`
+        : '';
+      return `
+        <li class="note-card">
+          <div class="note-meta">
+            <span><strong>${escapeHtml(n.author)}</strong>${providerBadge}</span>
+            <span>${escapeHtml(dateStr)}</span>
+          </div>
+          <p class="note-text">${escapeHtml(n.message)}</p>
+        </li>
+      `;
+    })
+    .join('');
+}
+
+function renderAuthGate() {
+  const user = state.auth?.user || null;
+  const providers = state.auth?.providers || { github: false, google: false };
+
+  if (user) {
+    if (els.noteAuthGate) els.noteAuthGate.hidden = true;
+    if (els.noteAuthUser) els.noteAuthUser.hidden = false;
+    if (els.noteForm) els.noteForm.hidden = false;
+    if (els.authUserName) els.authUserName.textContent = user.name;
+    if (els.authUserProvider) {
+      els.authUserProvider.textContent = user.provider === 'google' ? 'Google' : 'GitHub';
+    }
+    if (els.authUserAvatar) {
+      if (user.avatar) {
+        els.authUserAvatar.src = user.avatar;
+        els.authUserAvatar.alt = user.name;
+        els.authUserAvatar.hidden = false;
+      } else {
+        els.authUserAvatar.hidden = true;
+      }
+    }
+    return;
+  }
+
+  if (els.noteAuthGate) els.noteAuthGate.hidden = false;
+  if (els.noteAuthUser) els.noteAuthUser.hidden = true;
+  if (els.noteForm) els.noteForm.hidden = true;
+
+  if (els.btnLoginGoogle) {
+    els.btnLoginGoogle.classList.toggle('is-disabled', !providers.google);
+    els.btnLoginGoogle.setAttribute('aria-disabled', String(!providers.google));
+  }
+  if (els.btnLoginGithub) {
+    els.btnLoginGithub.classList.toggle('is-disabled', !providers.github);
+    els.btnLoginGithub.setAttribute('aria-disabled', String(!providers.github));
+  }
+
+  if (els.authGateHint) {
+    const params = new URLSearchParams(window.location.search);
+    const authErr = params.get('auth_error');
+    if (authErr) {
+      els.authGateHint.textContent = 'Login gagal atau dibatalkan. Silakan coba lagi.';
+      els.authGateHint.classList.add('is-error');
+    } else if (!providers.google && !providers.github) {
+      els.authGateHint.textContent = 'Menunggu konfigurasi OAuth Google/GitHub di server (.env).';
+      els.authGateHint.classList.remove('is-error');
+    } else {
+      els.authGateHint.textContent = '';
+      els.authGateHint.classList.remove('is-error');
+    }
+  }
+}
+
+function drawRedStrings() {
+  const svg = els.redStringLayer;
+  if (!state.redStringOn) {
+    svg.innerHTML = '';
+    return;
+  }
+
+  const nodes = Array.from(document.querySelectorAll('[data-string-node]'));
+  if (nodes.length < 2) {
+    svg.innerHTML = '';
+    return;
+  }
+
+  const points = nodes.map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width * 0.5,
+      y: rect.top + 14
+    };
+  });
+
+  const segments = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    const midX = (a.x + b.x) / 2;
+    const midY = (a.y + b.y) / 2 + 24;
+    segments.push(
+      `<path d="M ${a.x} ${a.y} Q ${midX} ${midY} ${b.x} ${b.y}" fill="none" stroke="#e04a2a" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.82" />`
+    );
+  }
+  points.forEach((pt) => {
+    segments.push(
+      `<circle cx="${pt.x}" cy="${pt.y}" r="5.5" fill="#e04a2a" stroke="#1b1512" stroke-width="2" />`
+    );
+  });
+
+  svg.innerHTML = segments.join('');
+}
+
+async function pingAllDemos() {
+  els.btnPingAll.disabled = true;
+  els.pingSummaryLabel.textContent = 'MENGUJI...';
+  try {
+    const res = await fetch('/api/ping');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.pings = data.results || {};
+    const values = Object.values(state.pings);
+    const upCount = values.filter((v) => v.ok).length;
+    els.pingSummaryLabel.textContent = `${upCount}/${values.length} AKTIF`;
+    renderFeatured();
+    renderArchive();
+  } catch {
+    els.pingSummaryLabel.textContent = 'GAGAL CEK';
+    showBanner('Gagal mengecek status proyek. Pastikan server aktif.', true);
+  } finally {
+    els.btnPingAll.disabled = false;
+  }
+}
+
+async function refreshStatus() {
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const status = await res.json();
+    renderTelemetry(status);
+  } catch {
+    showBanner('Gagal memperbarui data telemetri VPS.', true);
+  }
+}
+
+async function loadHub() {
+  try {
+    const res = await fetch('/api/hub');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.profile = data.profile;
+    state.projects = Array.isArray(data.projects) ? data.projects : [];
+    state.analytics = data.analytics || { totalViews: 0, demoClicks: {} };
+    state.notes = Array.isArray(data.notes) ? data.notes : [];
+    state.auth = data.auth || { user: null, providers: { github: false, google: false } };
+
+    hideBanner();
+    renderProfile();
+    renderTelemetry(data.status);
+    renderFeatured();
+    renderIndex();
+    renderFilters();
+    renderArchive();
+    renderNotes();
+    renderAuthGate();
+
+    fetch('/api/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'page' })
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((updated) => {
+        if (updated) {
+          state.analytics = updated;
+          els.statViews.textContent = String(updated.totalViews || 0);
+        }
+      })
+      .catch(() => {});
+
+    pingAllDemos();
+  } catch {
+    showBanner('Tidak dapat memuat data dari server. Pastikan node server.js sedang berjalan.', true);
+  }
+}
+
+// Event Listeners
+function toggleRedString() {
+  state.redStringOn = !state.redStringOn;
+  els.btnRedString.setAttribute('aria-pressed', String(state.redStringOn));
+  document.body.classList.toggle('red-string-on', state.redStringOn);
+  drawRedStrings();
+  showToast(state.redStringOn ? 'Red String Mode aktif' : 'Red String Mode nonaktif');
+}
+
+function triggerShuffle() {
+  state.shuffled = !state.shuffled;
+  if (state.projects.length > 1) {
+    state.projects = [...state.projects.slice(1), state.projects[0]];
+    renderArchive();
+  }
+  const isCompact = window.innerWidth <= 640;
+  const scraps = document.querySelectorAll('.paper-scrap');
+  const angles = [-2.2, 1.8, -1.4, 2.0, -0.9, 1.3];
+  scraps.forEach((card, i) => {
+    if (isCompact) {
+      card.style.transform = '';
+      return;
+    }
+    const deg = state.shuffled ? angles[(i + 2) % angles.length] : angles[i % angles.length] * 0.5;
+    card.style.transform = `rotate(${deg}deg)`;
+  });
+  if (state.redStringOn) {
+    setTimeout(drawRedStrings, 180);
+  }
+  showToast('Urutan kartu proyek diacak');
+}
+
+els.btnRedString.addEventListener('click', toggleRedString);
+
+window.addEventListener('scroll', () => {
+  updateReadProgress();
+  if (state.redStringOn) drawRedStrings();
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  updateReadProgress();
+  updateDeckCounter();
+  if (state.redStringOn) drawRedStrings();
+});
+
+els.btnShuffle.addEventListener('click', triggerShuffle);
+
+els.btnPingAll.addEventListener('click', () => {
+  showToast('Menguji status live semua demo...');
+  pingAllDemos();
+});
+els.btnRefreshStatus.addEventListener('click', () => {
+  refreshStatus();
+  showToast('Telemetri VPS disegarkan');
+});
+
+// Mobile Deck Controls
+if (els.projectsGrid) {
+  els.projectsGrid.addEventListener('scroll', updateDeckCounter, { passive: true });
+}
+els.btnDeckPrev?.addEventListener('click', () => scrollDeckBy(-1));
+els.btnDeckNext?.addEventListener('click', () => scrollDeckBy(1));
+els.btnDeckMode?.addEventListener('click', () => {
+  state.deckMode = !state.deckMode;
+  els.projectsGrid.classList.toggle('is-mobile-deck', state.deckMode);
+  els.btnDeckMode.setAttribute('aria-pressed', String(state.deckMode));
+  els.btnDeckMode.textContent = state.deckMode ? 'Mode Geser' : 'Mode Daftar';
+  els.btnDeckPrev.disabled = !state.deckMode;
+  els.btnDeckNext.disabled = !state.deckMode;
+  updateDeckCounter();
+  showToast(state.deckMode ? 'Proyek: Mode Geser (Swipe)' : 'Proyek: Mode Daftar Vertikal');
+});
+
+// Mobile Bottom Sheet Drawer
+els.btnMobileSheet?.addEventListener('click', openMobileSheet);
+els.btnCloseSheet?.addEventListener('click', closeMobileSheet);
+els.sheetBackdrop?.addEventListener('click', (event) => {
+  if (event.target === els.sheetBackdrop) closeMobileSheet();
+});
+document.querySelectorAll('.sheet-link').forEach((link) => {
+  link.addEventListener('click', closeMobileSheet);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && els.sheetBackdrop && !els.sheetBackdrop.hidden) {
+    closeMobileSheet();
+  }
+});
+
+els.sheetBtnRedString?.addEventListener('click', () => {
+  closeMobileSheet();
+  toggleRedString();
+});
+els.sheetBtnShuffle?.addEventListener('click', () => {
+  closeMobileSheet();
+  triggerShuffle();
+});
+els.sheetBtnPing?.addEventListener('click', () => {
+  closeMobileSheet();
+  showToast('Menguji status live semua demo...');
+  pingAllDemos();
+});
+
+// Scroll-spy for Mobile Bottom Dock
+if ('IntersectionObserver' in window && els.mobileDock) {
+  const dockLinks = Array.from(els.mobileDock.querySelectorAll('a[data-section]'));
+  const observedIds = ['cover', 'profil', 'proyek', 'kontak'];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        dockLinks.forEach((a) => {
+          a.classList.toggle('is-active', a.dataset.section === id);
+        });
+      });
+    },
+    { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 }
+  );
+  observedIds.forEach((id) => {
+    const sec = document.getElementById(id);
+    if (sec) observer.observe(sec);
+  });
+}
+
+// Interactive Skill Cutouts (tap to highlight & count matching projects)
+function handleSkillActivate(el) {
+  el.classList.toggle('is-pinned');
+  const label = el.dataset.skill || el.textContent || '';
+  const keywords = label.toLowerCase().split(/[^a-z0-9.+]+/).filter((w) => w.length >= 3);
+  const matched = state.projects.filter((proj) => {
+    const hay = `${proj.title} ${proj.summary} ${(proj.stack || []).join(' ')}`.toLowerCase();
+    return keywords.some((kw) => hay.includes(kw));
+  });
+  showToast(
+    matched.length
+      ? `${label}: dipakai di ${matched.length} proyek portofolio`
+      : `${label} ditandai`
+  );
+}
+
+document.addEventListener('click', (event) => {
+  const skillEl = event.target.closest('.skill-cutout');
+  if (skillEl) handleSkillActivate(skillEl);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const skillEl = event.target.closest('.skill-cutout');
+  if (skillEl) {
+    event.preventDefault();
+    handleSkillActivate(skillEl);
+  }
+});
+
+els.filterBar.addEventListener('click', (event) => {
+  const btn = event.target.closest('.filter-chip');
+  if (!btn) return;
+  state.activeFilter = btn.dataset.filter || 'all';
+  renderFilters();
+  renderArchive();
+});
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('.demo-launch-link');
+  if (!link) return;
+  const projectId = link.dataset.projectId;
+  if (!projectId) return;
+
+  fetch('/api/visit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'demo', projectId })
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((updated) => {
+      if (updated) {
+        state.analytics = updated;
+        renderIndex();
+      }
+    })
+    .catch(() => {});
+});
+
+els.btnLogoutAuth?.addEventListener('click', async () => {
+  try {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    state.auth = { ...state.auth, user: null };
+    renderAuthGate();
+    showToast('Berhasil keluar dari akun');
+  } catch {
+    showToast('Gagal keluar dari sesi');
+  }
+});
+
+els.noteForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!state.auth?.user) {
+    els.noteFeedback.textContent = 'Login dengan Google atau GitHub terlebih dahulu.';
+    els.noteFeedback.classList.add('is-error');
+    return;
+  }
+  const message = els.noteForm.message.value.trim();
+
+  if (!message) {
+    els.noteFeedback.textContent = 'Ulasan atau rekomendasi wajib diisi.';
+    els.noteFeedback.classList.add('is-error');
+    return;
+  }
+
+  els.btnSubmitNote.disabled = true;
+  els.noteFeedback.classList.remove('is-error');
+  els.noteFeedback.textContent = 'Menyimpan rekomendasi ke server...';
+
+  try {
+    const res = await fetch('/api/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
+
+    state.notes = data.notes || state.notes;
+    renderNotes();
+    els.noteForm.reset();
+    els.noteFeedback.textContent = 'Rekomendasi berhasil disimpan ke server.';
+    showToast('Rekomendasi berhasil dikirim');
+  } catch (err) {
+    els.noteFeedback.textContent = err.message || 'Gagal mengirim rekomendasi.';
+    els.noteFeedback.classList.add('is-error');
+  } finally {
+    els.btnSubmitNote.disabled = false;
+  }
+});
+
+els.btnCopyEmail.addEventListener('click', async () => {
+  const email = (state.profile?.contact?.email || '[nama@email.com]').replace(/^\[|\]$/g, '');
+  try {
+    await navigator.clipboard.writeText(email);
+    els.copyFeedback.textContent = `Email disalin: ${email}`;
+    els.copyFeedback.classList.remove('is-error');
+    showToast(`Email disalin: ${email}`);
+  } catch {
+    els.copyFeedback.textContent = `Email: ${email}`;
+    showToast(`Email: ${email}`);
+  }
+});
+
+// Interactive 3D Stage (Cursor Hover + Touch Drag + Scroll-Tied Motion) + 3D Paper Card Tilt
+const stage3d = {
+  targetX: 16,
+  targetY: -14,
+  targetGap: 26,
+  currX: 16,
+  currY: -14,
+  currGap: 26,
+  dragging: false,
+  hovering: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  baseRotX: 16,
+  baseRotY: -14,
+  rafId: null
+};
+
+function sync3dBodyClass() {
+  document.body.classList.toggle('mode-3d-on', state.mode3d);
+  document.body.classList.toggle('mode-3d-off', !state.mode3d);
+  if (els.btn3dMode) {
+    els.btn3dMode.setAttribute('aria-pressed', String(state.mode3d));
+    const label = els.btn3dMode.querySelector('span:last-child');
+    if (label) label.textContent = state.mode3d ? '3D STAGE: ON' : '3D STAGE: OFF';
+  }
+}
+
+function updateScroll3dTarget() {
+  if (!state.mode3d || stage3d.dragging || stage3d.hovering) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  stage3d.targetX = 16 - progress * 22;
+  stage3d.targetY = -14 + Math.sin(progress * Math.PI * 2) * 20;
+  stage3d.targetGap = 24 + Math.min(18, progress * 28);
+}
+
+function tick3dStage(ts) {
+  if (els.zine3dStack && state.mode3d) {
+    if (!stage3d.dragging && !stage3d.hovering) {
+      const floatX = Math.sin(ts * 0.0011) * 3.5;
+      const floatY = Math.cos(ts * 0.0009) * 4.5;
+      stage3d.currX += (stage3d.targetX + floatX - stage3d.currX) * 0.08;
+      stage3d.currY += (stage3d.targetY + floatY - stage3d.currY) * 0.08;
+    } else {
+      stage3d.currX += (stage3d.targetX - stage3d.currX) * 0.14;
+      stage3d.currY += (stage3d.targetY - stage3d.currY) * 0.14;
+    }
+    stage3d.currGap += (stage3d.targetGap - stage3d.currGap) * 0.12;
+
+    els.zine3dStack.style.setProperty('--rx', `${stage3d.currX.toFixed(2)}deg`);
+    els.zine3dStack.style.setProperty('--ry', `${stage3d.currY.toFixed(2)}deg`);
+    els.zine3dStack.style.setProperty('--gap', `${stage3d.currGap.toFixed(1)}px`);
+
+    if (els.teleRotx) els.teleRotx.textContent = `${stage3d.currX.toFixed(1)}\u00b0`;
+    if (els.teleRoty) els.teleRoty.textContent = `${stage3d.currY.toFixed(1)}\u00b0`;
+    if (els.teleDepth) els.teleDepth.textContent = `${Math.round(stage3d.currGap)}px`;
+  }
+  stage3d.rafId = requestAnimationFrame(tick3dStage);
+}
+
+if (els.hero3dStage) {
+  els.hero3dStage.addEventListener('pointermove', (e) => {
+    if (!state.mode3d) return;
+    if (stage3d.dragging) {
+      const dx = e.clientX - stage3d.dragStartX;
+      const dy = e.clientY - stage3d.dragStartY;
+      stage3d.targetY = Math.max(-42, Math.min(42, stage3d.baseRotY + dx * 0.35));
+      stage3d.targetX = Math.max(-35, Math.min(35, stage3d.baseRotX - dy * 0.35));
+      stage3d.targetGap = 42;
+      return;
+    }
+    if (e.pointerType === 'mouse') {
+      stage3d.hovering = true;
+      const rect = els.hero3dStage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      stage3d.targetY = nx * 42;
+      stage3d.targetX = -ny * 34;
+      stage3d.targetGap = 40;
+    }
+  });
+
+  els.hero3dStage.addEventListener('pointerleave', () => {
+    if (stage3d.dragging) return;
+    stage3d.hovering = false;
+    updateScroll3dTarget();
+  });
+
+  els.hero3dStage.addEventListener('pointerdown', (e) => {
+    if (!state.mode3d) return;
+    stage3d.dragging = true;
+    stage3d.dragStartX = e.clientX;
+    stage3d.dragStartY = e.clientY;
+    stage3d.baseRotX = stage3d.currX;
+    stage3d.baseRotY = stage3d.currY;
+    stage3d.targetGap = 42;
+    els.hero3dStage.setPointerCapture?.(e.pointerId);
+  });
+
+  const endDrag = () => {
+    if (!stage3d.dragging) return;
+    stage3d.dragging = false;
+    stage3d.hovering = false;
+    updateScroll3dTarget();
+  };
+  els.hero3dStage.addEventListener('pointerup', endDrag);
+  els.hero3dStage.addEventListener('pointercancel', endDrag);
+}
+
+// 3D Perspective Tilt on .paper-scrap cards (desktop pointer hover)
+let activeTiltCard = null;
+document.addEventListener('pointermove', (e) => {
+  if (!state.mode3d || e.pointerType !== 'mouse' || window.innerWidth <= 768) return;
+  const card = e.target.closest('.paper-scrap');
+  if (activeTiltCard && activeTiltCard !== card) {
+    activeTiltCard.classList.remove('is-tilting');
+    activeTiltCard.style.transform = '';
+    activeTiltCard = null;
+  }
+  if (!card) return;
+  const rect = card.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width - 0.5;
+  const ny = (e.clientY - rect.top) / rect.height - 0.5;
+  const rx = (-ny * 6.5).toFixed(2);
+  const ry = (nx * 6.5).toFixed(2);
+  card.classList.add('is-tilting');
+  card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+  activeTiltCard = card;
+});
+
+document.addEventListener('pointerleave', () => {
+  if (activeTiltCard) {
+    activeTiltCard.classList.remove('is-tilting');
+    activeTiltCard.style.transform = '';
+    activeTiltCard = null;
+  }
+});
+
+els.btn3dMode?.addEventListener('click', () => {
+  state.mode3d = !state.mode3d;
+  sync3dBodyClass();
+  if (!state.mode3d && activeTiltCard) {
+    activeTiltCard.classList.remove('is-tilting');
+    activeTiltCard.style.transform = '';
+    activeTiltCard = null;
+  }
+  showToast(state.mode3d ? 'Efek animasi 3D diaktifkan' : 'Efek animasi 3D dinonaktifkan');
+});
+
+window.addEventListener('scroll', updateScroll3dTarget, { passive: true });
+sync3dBodyClass();
+updateScroll3dTarget();
+stage3d.rafId = requestAnimationFrame(tick3dStage);
+
+updateReadProgress();
+loadHub();

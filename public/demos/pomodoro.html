@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 01: Skripsi Focus Timer | CUT &amp; PASTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .demo-shell { max-width: 760px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .demo-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .timer-display { font-family: var(--display); font-size: clamp(3.2rem, 11vw, 5.5rem); line-height: 1; margin: 0.75rem 0 1.25rem; color: var(--ink); }
+    .mode-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .task-row { display: flex; gap: 0.5rem; margin-top: 1.25rem; }
+    .task-row input { flex: 1; padding: 0.55rem 0.7rem; border: 2px solid var(--ink); font-family: var(--serif); background: #fff; }
+    .task-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.7rem; background: var(--bg-paper); border: 1.5px solid var(--ink); }
+    .task-item.is-done span { text-decoration: line-through; color: var(--ink-muted); }
+    .task-item label { display: flex; align-items: center; gap: 0.55rem; cursor: pointer; flex: 1; }
+  </style>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-top">
+      <a href="/" class="tactile-btn">Kembali ke Hub</a>
+      <span class="mono-label">LIVE DEMO 01 / LOCALSTORAGE</span>
+    </div>
+
+    <section class="paper-scrap">
+      <div class="washi-tape tape-red" aria-hidden="true"></div>
+      <h1 class="scrap-heading">SKRIPSI FOCUS <span class="hl-red">TIMER</span></h1>
+      <p class="scrap-intro">Timer Pomodoro untuk sesi menulis bab skripsi. Target tugas disimpan otomatis di browser kamu.</p>
+
+      <div class="mode-row" role="group" aria-label="Pilih mode timer">
+        <button type="button" class="filter-chip is-active" data-minutes="25" data-label="Fokus 25 Menit">Fokus 25m</button>
+        <button type="button" class="filter-chip" data-minutes="5" data-label="Istirahat 5 Menit">Istirahat 5m</button>
+        <button type="button" class="filter-chip" data-minutes="15" data-label="Rehat Panjang 15 Menit">Rehat 15m</button>
+      </div>
+
+      <p class="mono-label" id="mode-status">Mode: Fokus 25 Menit | Sesi selesai: 0</p>
+      <div class="timer-display" id="timer-display" aria-live="off">25:00</div>
+
+      <div class="card-actions">
+        <button type="button" class="tactile-btn tactile-btn-primary" id="btn-toggle">Mulai Sesi</button>
+        <button type="button" class="tactile-btn" id="btn-reset">Reset</button>
+      </div>
+
+      <form id="task-form" class="task-row">
+        <label for="task-input" class="skip-link">Tambah target skripsi</label>
+        <input id="task-input" type="text" maxlength="100" placeholder="Target sesi ini (misal: Revisi Bab 3 metode)" required>
+        <button type="submit" class="tactile-btn">Tambah</button>
+      </form>
+
+      <ul id="task-list" class="task-list" aria-label="Daftar target sesi"></ul>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'cutpaste_pomodoro_v1';
+    let durationSec = 25 * 60;
+    let remainingSec = durationSec;
+    let timerId = null;
+    let currentLabel = 'Fokus 25 Menit';
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"sessions":0,"tasks":[]}');
+
+    const displayEl = document.getElementById('timer-display');
+    const statusEl = document.getElementById('mode-status');
+    const toggleBtn = document.getElementById('btn-toggle');
+    const resetBtn = document.getElementById('btn-reset');
+    const taskForm = document.getElementById('task-form');
+    const taskInput = document.getElementById('task-input');
+    const taskList = document.getElementById('task-list');
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+      const s = String(remainingSec % 60).padStart(2, '0');
+      displayEl.textContent = `${m}:${s}`;
+      statusEl.textContent = `Mode: ${currentLabel} | Sesi selesai: ${saved.sessions}`;
+      document.title = `${m}:${s} | Skripsi Focus Timer`;
+    }
+
+    function renderTasks() {
+      if (!saved.tasks.length) {
+        taskList.innerHTML = '<li class="empty-note">Belum ada target. Tambahkan satu target kecil untuk sesi ini.</li>';
+        return;
+      }
+      taskList.innerHTML = saved.tasks.map((t, i) => `
+        <li class="task-item ${t.done ? 'is-done' : ''}">
+          <label>
+            <input type="checkbox" data-idx="${i}" ${t.done ? 'checked' : ''}>
+            <span>${t.text.replace(/</g, '&lt;')}</span>
+          </label>
+          <button type="button" class="mini-refresh-btn" data-del="${i}">Hapus</button>
+        </li>
+      `).join('');
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      toggleBtn.textContent = 'Mulai Sesi';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (timerId) {
+        stopTimer();
+        return;
+      }
+      toggleBtn.textContent = 'Jeda Sesi';
+      timerId = setInterval(() => {
+        remainingSec -= 1;
+        if (remainingSec <= 0) {
+          remainingSec = 0;
+          stopTimer();
+          saved.sessions += 1;
+          persist();
+        }
+        renderTimer();
+      }, 1000);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopTimer();
+      remainingSec = durationSec;
+      renderTimer();
+    });
+
+    document.querySelectorAll('.mode-row .filter-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-row .filter-chip').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        stopTimer();
+        durationSec = Number(btn.dataset.minutes) * 60;
+        remainingSec = durationSec;
+        currentLabel = btn.dataset.label;
+        renderTimer();
+      });
+    });
+
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = taskInput.value.trim();
+      if (!text) return;
+      saved.tasks.unshift({ text, done: false });
+      taskInput.value = '';
+      persist();
+      renderTasks();
+    });
+
+    taskList.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        saved.tasks.splice(Number(del.dataset.del), 1);
+        persist();
+        renderTasks();
+        return;
+      }
+      const box = e.target.closest('[data-idx]');
+      if (box) {
+        const idx = Number(box.dataset.idx);
+        saved.tasks[idx].done = box.checked;
+        persist();
+        renderTasks();
+      }
+    });
+
+    renderTimer();
+    renderTasks();
+  </script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CUT &amp; PASTE | Portofolio &amp; Live Demo Hub</title>
+  <meta name="description" content="Portofolio lengkap dan Live Demo Hub bergaya paper-collage zine.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <svg id="red-string-layer" class="red-string-layer" aria-hidden="true"></svg>
+
+  <!-- 1. HALAMAN SAMPUL (COVER) -->
+  <header class="masthead" id="cover">
+    <nav class="zine-nav" aria-label="Navigasi utama">
+      <a href="#daftar-isi" class="nav-link">Daftar Isi</a>
+      <a href="#profil" class="nav-link">Profil</a>
+      <a href="#keahlian" class="nav-link">Keahlian</a>
+      <a href="#proyek" class="nav-link">Studi Kasus</a>
+      <a href="#sertifikasi" class="nav-link">Sertifikasi</a>
+      <a href="#testimoni" class="nav-link">Testimoni</a>
+      <a href="#kontak" class="nav-link">Kontak</a>
+      <a href="/resume" class="nav-action">Resume / CV</a>
+    </nav>
+
+    <div class="masthead-stage">
+      <div class="rubber-stamp" aria-label="Status edisi">
+        <span id="stamp-top">ISSUE 01</span>
+        <span id="stamp-bottom">LIVE ON VPS</span>
+      </div>
+
+      <h1 class="zine-title" aria-label="CUT and PASTE">
+        <span class="title-left" id="brand-left">CUT</span>
+        <span class="title-amp" aria-hidden="true">&amp;</span>
+        <span class="title-right" id="brand-right">PASTE</span>
+      </h1>
+
+      <p class="zine-subtitle" id="brand-subtitle">LIVE DEMO &amp; PORTFOLIO HUB</p>
+
+      <div class="cover-identity">
+        <strong id="cover-fullname">sychi99</strong>
+        <span class="cut-mark" aria-hidden="true">|</span>
+        <span id="cover-role">Full-Stack Developer &amp; Self-Hosted Builder</span>
+      </div>
+
+      <div class="ticker-strip" id="ticker-strip" aria-label="Ringkasan edisi">
+        <span>GITHUB @SYCHI99</span>
+        <span class="cut-mark" aria-hidden="true">/</span>
+        <span>SELF-HOSTED</span>
+        <span class="cut-mark" aria-hidden="true">/</span>
+        <span class="ticker-accent">NODE.JS ZERO-DEPS</span>
+        <span class="cut-mark" aria-hidden="true">/</span>
+        <span>24/7 ONLINE</span>
+      </div>
+
+      <div class="zine-toolbar" role="toolbar" aria-label="Kontrol halaman zine">
+        <button type="button" class="tactile-btn" id="btn-3d-mode" aria-pressed="true">
+          <span class="cube-dot" aria-hidden="true"></span>
+          <span>3D STAGE: ON</span>
+        </button>
+        <button type="button" class="tactile-btn" id="btn-red-string" aria-pressed="false">
+          <span class="dot-pin" aria-hidden="true"></span>
+          <span>RED STRING MODE</span>
+        </button>
+        <button type="button" class="tactile-btn" id="btn-shuffle">
+          <svg class="btn-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M2 4h3l6 8h3M11 4h3M2 12h3l2-2.6M11 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          </svg>
+          <span>SHUFFLE LAYOUT</span>
+        </button>
+        <button type="button" class="tactile-btn" id="btn-ping-all">
+          <span class="mono-small">PING</span>
+          <strong id="ping-summary-label">CEK DEMO</strong>
+        </button>
+      </div>
+
+      <!-- INTERACTIVE 3D LAYERED ZINE SCULPTURE -->
+      <div class="hero-3d-wrap" id="hero-3d-wrap" aria-label="Objek 3D interaktif CUT and PASTE">
+        <div class="hero-3d-stage" id="hero-3d-stage" tabindex="0" role="region" aria-label="Geser atau arahkan kursor untuk memutar tumpukan kartu 3D">
+          <div class="zine-3d-stack" id="zine-3d-stack">
+            <div class="slab-3d slab-shadow" aria-hidden="true"></div>
+            <div class="slab-3d slab-bottom" aria-hidden="true">
+              <span class="slab-code">LAYER 03 / RISO VERMILION</span>
+              <span class="slab-corner">Z-0</span>
+            </div>
+            <div class="slab-3d slab-middle" aria-hidden="true">
+              <span class="slab-code">LAYER 02 / RISO TEAL</span>
+              <span class="slab-corner">Z+28</span>
+            </div>
+            <div class="slab-3d slab-top">
+              <div class="slab-top-head">
+                <span class="slab-pill">INTERACTIVE 3D</span>
+                <span class="slab-num">01</span>
+              </div>
+              <div class="slab-top-art" aria-hidden="true">
+                <div class="slab-orb-ring"></div>
+                <div class="slab-orb-core"></div>
+              </div>
+              <div class="slab-top-foot">
+                <span>CUT &amp; PASTE HUB</span>
+                <span>DRAG / SCROLL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-3d-telemetry" aria-live="off">
+          <span class="tele-chip">ROT X <strong id="tele-rotx">18.0&deg;</strong></span>
+          <span class="tele-chip">ROT Y <strong id="tele-roty">-16.0&deg;</strong></span>
+          <span class="tele-chip">DEPTH <strong id="tele-depth">28px</strong></span>
+          <span class="tele-chip tele-hint">Gerakkan kursor / geser kartu</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <div id="global-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- SPREAD UTAMA: SOROTAN PROYEK + DAFTAR ISI + RINGKASAN TELEMETRI -->
+    <section id="daftar-isi" class="zine-spread" aria-label="Sorotan proyek dan daftar isi">
+      <!-- Kolom 1: Proyek Unggulan -->
+      <article class="paper-scrap scrap-featured" id="featured-card" data-string-node="featured">
+        <div class="washi-tape tape-red" aria-hidden="true"></div>
+        <div id="featured-content" class="scrap-body">
+          <p class="loading-note">Memuat proyek unggulan...</p>
+        </div>
+      </article>
+
+      <!-- Kolom 2: Daftar Isi (Table of Contents) -->
+      <article class="paper-scrap scrap-index" data-string-node="toc">
+        <div class="washi-tape tape-blue" aria-hidden="true"></div>
+        <div class="scrap-body">
+          <h2 class="scrap-heading">DAFTAR <span class="hl-red">ISI</span></h2>
+          <ol class="toc-list">
+            <li><a href="#profil"><span>01. Profil Diri (About Me)</span><span class="index-meta">Latar &amp; Nilai</span></a></li>
+            <li><a href="#keahlian"><span>02. Keahlian &amp; Tools</span><span class="index-meta">Hard &amp; Soft</span></a></li>
+            <li><a href="#proyek"><span>03. Studi Kasus Proyek</span><span class="index-meta" id="toc-proj-count">6 karya</span></a></li>
+            <li><a href="#sertifikasi"><span>04. Pencapaian &amp; Sertifikasi</span><span class="index-meta" id="toc-ach-count">0 item</span></a></li>
+            <li><a href="#testimoni"><span>05. Testimoni &amp; Rekomendasi</span><span class="index-meta" id="toc-note-count">0 ulasan</span></a></li>
+            <li><a href="#kontak"><span>06. Informasi Kontak</span><span class="index-meta">Hubungi</span></a></li>
+          </ol>
+
+          <div class="telemetry-box" aria-label="Telemetri VPS real-time">
+            <div class="telemetry-head">
+              <span class="mono-label">VPS TELEMETRY (LIVE)</span>
+              <button type="button" class="mini-refresh-btn" id="btn-refresh-status">Segarkan</button>
+            </div>
+            <dl class="telemetry-grid" id="telemetry-grid">
+              <div><dt>RAM Sistem</dt><dd id="stat-ram">...</dd></div>
+              <div><dt>Proses Node</dt><dd id="stat-rss">...</dd></div>
+              <div><dt>Uptime</dt><dd id="stat-uptime">...</dd></div>
+              <div><dt>Total Kunjungan</dt><dd id="stat-views">...</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <!-- Kolom 3: Indeks Cepat Karya & Klik -->
+      <article class="paper-scrap scrap-guestbook" data-string-node="quick-index">
+        <div class="washi-tape tape-cream" aria-hidden="true"></div>
+        <div class="scrap-body">
+          <h2 class="scrap-heading">INDEKS <span class="hl-blue">KARYA</span></h2>
+          <p class="scrap-intro">Tautan langsung ke repository GitHub terbaru dan demo aktif yang sedang berjalan di server ini.</p>
+          <ul class="index-list" id="hub-index-list">
+            <li class="loading-note">Memuat daftar karya...</li>
+          </ul>
+          <div class="card-actions">
+            <a href="#proyek" class="tactile-btn">Baca Semua Studi Kasus</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. PROFIL DIRI (ABOUT ME) -->
+    <section id="profil" class="section-block" aria-labelledby="profil-heading">
+      <div class="paper-scrap scrap-wide" data-string-node="profile">
+        <div class="washi-tape tape-red" aria-hidden="true"></div>
+        <div class="about-layout">
+          <div class="about-lead">
+            <span class="mono-label" id="owner-availability">STATUS KETERSEDIAAN</span>
+            <h2 id="profil-heading" class="section-title">PROFIL <span class="hl-red">DIRI</span></h2>
+            <p class="owner-role" id="owner-role">Full-Stack Developer &amp; Self-Hosted Builder</p>
+            <p class="owner-text" id="owner-summary">Memuat profil dari data/profile.json...</p>
+          </div>
+
+          <dl class="about-facts">
+            <div class="fact-item">
+              <dt class="mono-label">LATAR BELAKANG PENDIDIKAN</dt>
+              <dd id="owner-education">...</dd>
+            </div>
+            <div class="fact-item">
+              <dt class="mono-label">PENGALAMAN KERJA &amp; PROYEK</dt>
+              <dd id="owner-experience">...</dd>
+            </div>
+            <div class="fact-item">
+              <dt class="mono-label">MINAT KARIER</dt>
+              <dd id="owner-career">...</dd>
+            </div>
+            <div class="fact-item">
+              <dt class="mono-label">NILAI JUAL UTAMA</dt>
+              <dd id="owner-value">...</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KEAHLIAN (SKILLS) DAN TOOLS -->
+    <section id="keahlian" class="section-block" aria-labelledby="keahlian-heading">
+      <div class="archive-header">
+        <div>
+          <h2 id="keahlian-heading" class="section-title">KEAHLIAN &amp; <span class="hl-blue">TOOLS</span></h2>
+          <p class="section-sub">Keterampilan teknis (hard skills), nonteknis (soft skills), serta perangkat lunak yang dipakai sehari-hari.</p>
+        </div>
+      </div>
+
+      <div class="skills-columns">
+        <div class="skill-panel skill-panel-hard">
+          <h3 class="mono-label">HARD SKILLS (TEKNIS)</h3>
+          <ul class="skill-cutouts" id="hard-skills-list"></ul>
+        </div>
+        <div class="skill-panel skill-panel-soft">
+          <h3 class="mono-label">SOFT SKILLS (NONTEKNIS)</h3>
+          <ul class="skill-plain-list" id="soft-skills-list"></ul>
+        </div>
+        <div class="skill-panel skill-panel-tools">
+          <h3 class="mono-label">TOOLS &amp; PERANGKAT LUNAK</h3>
+          <ul class="skill-cutouts" id="tools-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HASIL KARYA / STUDI KASUS PROYEK -->
+    <section id="proyek" class="archive-section" aria-labelledby="proyek-heading">
+      <div class="archive-header">
+        <div>
+          <h2 id="proyek-heading" class="section-title">STUDI KASUS <span class="hl-red">PROYEK</span></h2>
+          <p class="section-sub">Bukti nyata karya di GitHub (@sychi99) dan live demo aktif, lengkap dengan latar belakang, peran, proses kerja, dan dampaknya.</p>
+        </div>
+        <div class="archive-controls">
+          <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter kategori proyek">
+            <button type="button" class="filter-chip is-active" data-filter="all">Semua</button>
+          </div>
+          <div class="mobile-deck-bar" id="mobile-deck-bar" aria-label="Kontrol geser proyek mobile">
+            <button type="button" class="mini-refresh-btn" id="btn-deck-prev" aria-label="Proyek sebelumnya">&larr;</button>
+            <span class="deck-counter" id="deck-counter">1 / 6</span>
+            <button type="button" class="mini-refresh-btn" id="btn-deck-next" aria-label="Proyek berikutnya">&rarr;</button>
+            <button type="button" class="mini-refresh-btn" id="btn-deck-mode" aria-pressed="true">Mode Geser</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="collage-archive is-mobile-deck">
+        <p class="loading-note">Memuat studi kasus proyek...</p>
+      </div>
+    </section>
+
+    <!-- 5. PENCAPAIAN & SERTIFIKASI + 6. TESTIMONI & REKOMENDASI -->
+    <section class="dual-section" aria-label="Pencapaian, sertifikasi, dan testimoni">
+      <!-- 5. Pencapaian & Sertifikasi -->
+      <article id="sertifikasi" class="paper-scrap" data-string-node="achievements">
+        <div class="washi-tape tape-blue" aria-hidden="true"></div>
+        <div class="scrap-body">
+          <h2 class="scrap-heading">PENCAPAIAN &amp; <span class="hl-blue">SERTIFIKASI</span></h2>
+          <p class="scrap-intro">Daftar penghargaan, lomba, lisensi profesional, dan sertifikat pelatihan resmi.</p>
+
+          <ul id="achievements-list" class="achievements-list">
+            <li class="loading-note">Memuat daftar pencapaian...</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 6. Testimoni & Rekomendasi -->
+      <article id="testimoni" class="paper-scrap" data-string-node="testimonials">
+        <div class="washi-tape tape-cream" aria-hidden="true"></div>
+        <div class="scrap-body">
+          <h2 class="scrap-heading">TESTIMONI &amp; <span class="hl-red">REKOMENDASI</span></h2>
+          <p class="scrap-intro">Ulasan nyata dari rekan kerja, atasan, atau klien. Pengunjung yang pernah berkolaborasi bisa langsung menuliskan rekomendasi di bawah ini.</p>
+
+          <ul id="notes-list" class="notes-list">
+            <li class="loading-note">Memuat rekomendasi...</li>
+          </ul>
+
+          <div id="note-auth-gate" class="auth-gate-box">
+            <p class="mono-label">VERIFIKASI PENULIS ULASAN</p>
+            <p class="auth-gate-text">Login dengan Google atau GitHub terlebih dahulu untuk mengirim testimoni. Nama akun akan otomatis terverifikasi.</p>
+            <div class="auth-btn-row">
+              <a id="btn-login-google" class="tactile-btn" href="/auth/google">Login dengan Google</a>
+              <a id="btn-login-github" class="tactile-btn" href="/auth/github">Login dengan GitHub</a>
+            </div>
+            <p id="auth-gate-hint" class="form-feedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <div id="note-auth-user" class="auth-user-bar" hidden>
+            <div class="auth-user-meta">
+              <img id="auth-user-avatar" class="auth-avatar" src="" alt="" width="28" height="28" hidden>
+              <div>
+                <strong id="auth-user-name"></strong>
+                <span id="auth-user-provider" class="provider-badge"></span>
+              </div>
+            </div>
+            <button type="button" class="mini-refresh-btn" id="btn-logout-auth">Keluar</button>
+          </div>
+
+          <form id="note-form" class="zine-form" style="margin-top: 1rem;" novalidate hidden>
+            <div class="field-group">
+              <label for="note-message" class="field-label">ULASAN / REKOMENDASI</label>
+              <textarea id="note-message" name="message" rows="3" maxlength="280" placeholder="Tulis pengalaman bekerja sama atau komentar terhadap proyek..." required></textarea>
+            </div>
+            <button type="submit" class="tactile-btn tactile-btn-primary" id="btn-submit-note">Kirim Rekomendasi</button>
+            <p id="note-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <!-- 7. INFORMASI KONTAK -->
+    <section id="kontak" class="colophon-section" aria-labelledby="kontak-heading">
+      <div class="paper-scrap scrap-wide" data-string-node="contact">
+        <div class="washi-tape tape-red" aria-hidden="true"></div>
+        <div class="contact-grid">
+          <div>
+            <h2 id="kontak-heading" class="section-title">INFORMASI <span class="hl-red">KONTAK</span></h2>
+            <p class="section-sub">Hubungi langsung untuk diskusi proyek, peluang kerja, atau kolaborasi teknis.</p>
+          </div>
+
+          <dl class="contact-cards">
+            <div class="contact-item">
+              <dt class="mono-label">TELEGRAM</dt>
+              <dd class="contact-links">
+                <a class="tactile-btn" id="link-telegram" href="https://t.me/Archiellazt" target="_blank" rel="noopener noreferrer">Telegram &#8599;</a>
+              </dd>
+            </div>
+            <div class="contact-item">
+              <dt class="mono-label">EMAIL PROFESIONAL</dt>
+              <dd id="contact-email">[nama@email.com]</dd>
+              <div class="contact-inline-actions">
+                <button type="button" class="mini-refresh-btn" id="btn-copy-email">Salin Email</button>
+                <a class="mini-refresh-btn" id="link-mailto" href="mailto:nama@email.com">Kirim Email</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <dt class="mono-label">TAUTAN PROFIL &amp; SOSIAL</dt>
+              <dd class="contact-links">
+                <a class="tactile-btn" href="/resume">Buka Resume / CV</a>
+                <a class="tactile-btn" id="link-linkedin" href="https://www.linkedin.com/in/abdul-muhaiminul-qudus-352932281/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a class="tactile-btn" id="link-website" href="https://archiella.is-a.dev" target="_blank" rel="noopener noreferrer">Website Hub</a>
+              </dd>
+              <div class="social-icon-row" aria-label="Tautan media sosial">
+                <a class="social-circle-btn" id="link-github" href="https://github.com/sychi99" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                </a>
+                <a class="social-circle-btn" id="link-instagram" href="https://www.instagram.com/muhaiminqds_" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                </a>
+                <a class="social-circle-btn" id="link-tiktok" href="https://www.tiktok.com/@aizoozt" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>
+                </a>
+                <a class="social-circle-btn" id="link-discord" href="https://discord.com/users/486376469900165130" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.9.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+                </a>
+              </div>
+            </div>
+          </dl>
+          <p id="copy-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="zine-footer">
+    <p>&copy; 2026 Abdul Muhaiminul Qudus. Hak cipta dilindungi.</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <a href="/privacy" class="footer-top-link">Kebijakan Privasi</a>
+      <a href="#cover" class="footer-top-link">Kembali ke halaman sampul</a>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Toast -->
+  <div id="zine-toast" class="zine-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Mobile Bottom Dock Navigation -->
+  <nav class="mobile-dock" id="mobile-dock" aria-label="Navigasi cepat mobile">
+    <a href="#cover" class="dock-item is-active" data-section="cover">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5V17h-4.5v-4.5h-5V17H3V9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Sampul</span>
+    </a>
+    <a href="#profil" class="dock-item" data-section="profil">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="6.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16.5c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Profil</span>
+    </a>
+    <a href="#proyek" class="dock-item" data-section="proyek">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8h14M8 8v8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Proyek</span>
+    </a>
+    <a href="#kontak" class="dock-item" data-section="kontak">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 5.5L10 10.5l6.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Kontak</span>
+    </a>
+    <button type="button" class="dock-item dock-menu-btn" id="btn-mobile-sheet" aria-expanded="false" aria-controls="mobile-sheet">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Menu</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Bottom Sheet Drawer -->
+  <div id="mobile-sheet-backdrop" class="sheet-backdrop" hidden>
+    <div id="mobile-sheet" class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="sheet-title" class="sheet-title">MENU <span class="hl-red">ZINE</span></h2>
+        <button type="button" class="mini-refresh-btn" id="btn-close-sheet">Tutup</button>
+      </div>
+      <div class="sheet-section">
+        <p class="mono-label">LOMPAT KE BAGIAN</p>
+        <div class="sheet-links">
+          <a href="#daftar-isi" class="sheet-link">Daftar Isi &amp; VPS</a>
+          <a href="#keahlian" class="sheet-link">Keahlian &amp; Tools</a>
+          <a href="#sertifikasi" class="sheet-link">Sertifikasi</a>
+          <a href="#testimoni" class="sheet-link">Testimoni</a>
+          <a href="/resume" class="sheet-link sheet-link-accent">Buka Resume / CV</a>
+        </div>
+      </div>
+      <div class="sheet-section">
+        <p class="mono-label">AKSI INTERAKTIF</p>
+        <div class="sheet-actions">
+          <button type="button" class="tactile-btn" id="sheet-btn-red-string">Toggle Red String</button>
+          <button type="button" class="tactile-btn" id="sheet-btn-shuffle">Acak Tata Letak</button>
+          <button type="button" class="tactile-btn tactile-btn-primary" id="sheet-btn-ping">Ping Semua Demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

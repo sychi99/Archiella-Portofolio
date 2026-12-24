@@ -1,0 +1,7 @@
+/target
+.env
+data/.session_secret
+proxy/
+is-a-dev/
+495.png
+design.md

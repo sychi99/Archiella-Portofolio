@@ -1,0 +1,147 @@
+{
+  "brandLeft": "CUT",
+  "brandRight": "PASTE",
+  "subtitle": "LIVE DEMO & PORTFOLIO HUB",
+  "stampTop": "ISSUE 01",
+  "stampBottom": "LIVE ON VPS",
+  "tickerItems": [
+    "GITHUB",
+    "SELF-HOSTED",
+    "NODE.JS ZERO-DEPS",
+    "STUDI KASUS & LIVE DEMO",
+    "24/7 ONLINE"
+  ],
+  "owner": {
+    "fullName": "Abdul Muhaiminul Qudus",
+    "shortName": "Aimin",
+    "role": "Full-Stack Developer & Self-Hosted Builder",
+    "location": "Tasikmalaya, Indonesia | UTC+7 (WIB)",
+    "availability": "Terbuka untuk Kolaborasi & Peluang Engineering",
+    "summary": "Pengembang web dan layanan otomasi yang fokus membangun aplikasi ringan, minim dependensi, dan siap jalan di VPS pribadi maupun cloud.",
+    "education": "S1 Informatika Universitas Siliwangi.",
+    "educationSchool": "Universitas Siliwangi",
+    "educationDegree": "Bachelor of Informatics (S1 Informatika)",
+    "educationPeriod": "Present",
+    "experience": "Membangun berbagai proyek full-stack dan layanan bot di GitHub (@sychi99), termasuk dashboard analitik zero-dependency, bot keuangan terintegrasi Discord, serta REST API WhatsApp.",
+    "careerInterest": "Full-Stack Web Engineering, Backend API & Automation, serta Sistem Self-Hosted.",
+    "valueProposition": "Merancang aplikasi yang praktis dipakai sehari-hari, hemat resource server, terdokumentasi rapi, dan bisa langsung diuji lewat live demo."
+  },
+  "skills": {
+    "hard": [
+      "JavaScript (Intermediate) & TypeScript (ES2024)",
+      "React Frontend Development, HTML5 & CSS Modern",
+      "Algorithms, Data Structures & Problem Solving (Intermediate)",
+      "Python Programming",
+      "Node.js & Express REST API",
+      "SQLite (node:sqlite) & Pemodelan Data",
+      "Bot Automation (Discord.js v14 & Baileys WA)",
+      "AWS Cloud & Generative AI Fundamentals",
+      "Machine Learning (Klasifikasi, Regresi, Clustering)",
+      "Spec-Driven Development (SDD)"
+    ],
+    "soft": [
+      "Algorithmic & Analytical Problem Solving",
+      "Pemecahan Masalah Teknis End-to-End",
+      "Penulisan Dokumentasi, Spesifikasi & PRD",
+      "Alur Kerja AI-Assisted & Prompt Engineering",
+      "Manajemen Proyek & Iterasi Mandiri",
+      "Komunikasi Teknis yang Ringkas"
+    ],
+    "tools": [
+      "Git & GitHub",
+      "Amazon Web Services (AWS)",
+      "Kiro IDE",
+      "Jupyter Notebook & Google Colab",
+      "Linux VPS & Pterodactyl Container",
+      "Docker",
+      "Google Apps Script",
+      "VS Code & Terminal CLI"
+    ]
+  },
+  "resumeExperience": [
+    {
+      "title": "Independent Full-Stack & Bot Developer",
+      "org": "Open Source / GitHub (@sychi99)",
+      "period": "2026",
+      "description": "Merancang, membangun, dan men-deploy aplikasi full-stack dan layanan otomasi secara mandiri, termasuk dashboard analitik zero-dependency (Dashboard-Dasis), bot keuangan Discord + Web Dashboard (MeoWallet), REST API WhatsApp berbasis Baileys (WhatsApp-Service), serta self-hosted Portfolio Hub."
+    }
+  ],
+  "resumeSkills": {
+    "languages": "JavaScript (Intermediate), TypeScript, Python, HTML5, CSS3",
+    "frameworks": "React, Node.js, Express, Tailwind CSS, Discord.js v14, Baileys, Machine Learning (Klasifikasi, Regresi, Clustering)",
+    "database": "SQLite (node:sqlite), JSON File Storage, Google Apps Script",
+    "tools": "Git, GitHub, AWS Cloud, Kiro IDE, Jupyter Notebook, Google Colab, Docker, Linux VPS, Pterodactyl, Vercel"
+  },
+  "languagesSpoken": [
+    { "name": "Bahasa Indonesia", "level": "Native" },
+    { "name": "English", "level": "Working Proficiency" }
+  ],
+  "achievements": [
+    {
+      "id": "dicoding-aws-cloud-genai",
+      "title": "Belajar Dasar Cloud dan Gen AI di AWS",
+      "issuer": "Dicoding Indonesia",
+      "year": "2026",
+      "credentialUrl": "https://www.dicoding.com/certificates/0LZ0JY6JQX65"
+    },
+    {
+      "id": "dicoding-python",
+      "title": "Memulai Pemrograman dengan Python",
+      "issuer": "Dicoding Indonesia",
+      "year": "2026",
+      "credentialUrl": "https://www.dicoding.com/certificates/GRX50WO0RZ0M"
+    },
+    {
+      "id": "dicoding-sdd-kiro",
+      "title": "Spec-Driven Development dengan Kiro",
+      "issuer": "Dicoding Indonesia",
+      "year": "2026",
+      "credentialUrl": "https://www.dicoding.com/certificates/JLX1KV7VJP72"
+    },
+    {
+      "id": "dicoding-ml-pemula",
+      "title": "Belajar Machine Learning untuk Pemula",
+      "issuer": "Dicoding Indonesia",
+      "year": "2026",
+      "credentialUrl": "https://www.dicoding.com/certificates/QLZ9N97O9Z5D"
+    },
+    {
+      "id": "hackerrank-frontend-react",
+      "title": "Frontend Developer (React)",
+      "issuer": "HackerRank",
+      "year": "2026",
+      "credentialUrl": "https://www.hackerrank.com/certificates/b72ff5a67130"
+    },
+    {
+      "id": "hackerrank-swe-intern",
+      "title": "Software Engineer Intern",
+      "issuer": "HackerRank",
+      "year": "2026",
+      "credentialUrl": "https://www.hackerrank.com/certificates/bc9f8a731368"
+    },
+    {
+      "id": "hackerrank-js-intermediate",
+      "title": "JavaScript (Intermediate)",
+      "issuer": "HackerRank",
+      "year": "2026",
+      "credentialUrl": "https://www.hackerrank.com/certificates/ccc23c2f751f"
+    },
+    {
+      "id": "hackerrank-problem-solving-intermediate",
+      "title": "Problem Solving (Intermediate)",
+      "issuer": "HackerRank",
+      "year": "2026",
+      "credentialUrl": "https://www.hackerrank.com/certificates/7853778147c0"
+    }
+  ],
+  "contact": {
+    "telegram": "https://t.me/Archiellazt",
+    "email": "abdulmuhaiminqudus@gmail.com",
+    "github": "https://github.com/sychi99",
+    "instagram": "https://www.instagram.com/muhaiminqds_",
+    "tiktok": "https://www.tiktok.com/@aizoozt",
+    "discord": "https://discord.com/users/486376469900165130",
+    "linkedin": "https://www.linkedin.com/in/abdul-muhaiminul-qudus-352932281/",
+    "website": "https://archiella.is-a.dev"
+  }
+}
