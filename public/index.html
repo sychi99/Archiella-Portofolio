@@ -3,8 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CUT &amp; PASTE | Portofolio &amp; Live Demo Hub</title>
-  <meta name="description" content="Portofolio lengkap dan Live Demo Hub bergaya paper-collage zine.">
+  <title>CUT &amp; PASTE | Abdul Muhaiminul Qudus — Portfolio &amp; Live Demo Hub</title>
+  <meta name="description" content="Portofolio interaktif & Live Demo Hub milik Abdul Muhaiminul Qudus (S1 Informatika UNSIL), berjalan di Rust Axum dengan 3D Workbench, studi kasus proyek GitHub, dan 8 sertifikasi.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CUT & PASTE | Abdul Muhaiminul Qudus — Portfolio & Live Demo Hub">
+  <meta property="og:description" content="Full-Stack Developer & Self-Hosted Builder. Portofolio bergaya paper-collage zine bertenaga Rust dengan 3D Workbench, studi kasus GitHub, dan 8 sertifikasi terverifikasi.">
+  <meta property="og:image" content="https://archiella-proxy.vercel.app/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://archiella-proxy.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CUT & PASTE | Abdul Muhaiminul Qudus — Portfolio Hub">
+  <meta name="twitter:description" content="Full-Stack Developer & Self-Hosted Builder. Rust Native Engine, 3D Workbench, Live Demo & 8 Sertifikasi.">
+  <meta name="twitter:image" content="https://archiella-proxy.vercel.app/og-card.png">
+  <meta name="theme-color" content="#f2e8d5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -26,6 +38,10 @@
       <a href="#sertifikasi" class="nav-link">Sertifikasi</a>
       <a href="#testimoni" class="nav-link">Testimoni</a>
       <a href="#kontak" class="nav-link">Kontak</a>
+      <button type="button" class="nav-action nav-cmd-btn" id="btn-open-cmd" aria-label="Buka Command Palette (Ctrl+K)">
+        <span>Cari</span>
+        <kbd class="kbd-chip">Ctrl K</kbd>
+      </button>
       <a href="/resume" class="nav-action">Resume / CV</a>
     </nav>
 
@@ -313,6 +329,36 @@
       <div id="projects-grid" class="collage-archive is-mobile-deck">
         <p class="loading-note">Memuat studi kasus proyek...</p>
       </div>
+
+      <!-- LIVE GITHUB ACTIVITY PULSE (@sychi99) -->
+      <div class="paper-scrap scrap-wide gh-pulse-card" id="github-pulse" data-string-node="github-pulse">
+        <div class="washi-tape tape-red" aria-hidden="true"></div>
+        <div class="gh-pulse-head">
+          <div>
+            <p class="mono-label">LIVE GITHUB PULSE (@SYCHI99)</p>
+            <h3 class="scrap-heading" style="margin-bottom:0.2rem;">AKTIVITAS <span class="hl-blue">GITHUB</span> TERBARU</h3>
+          </div>
+          <a href="https://github.com/sychi99" target="_blank" rel="noopener noreferrer" class="mini-refresh-btn">Buka Profil GitHub &#8599;</a>
+        </div>
+        <div class="gh-pulse-grid">
+          <div class="gh-lang-panel">
+            <div class="gh-stat-row">
+              <span class="mono-label">BAHASA TERATAS</span>
+              <span class="index-meta" id="gh-repo-count">Memuat repo...</span>
+            </div>
+            <div class="gh-lang-bar" id="gh-lang-bar" aria-label="Proporsi bahasa pemrograman GitHub"></div>
+            <ul class="gh-lang-legend" id="gh-lang-legend">
+              <li class="loading-note">Memuat statistik bahasa...</li>
+            </ul>
+          </div>
+          <div class="gh-events-panel">
+            <span class="mono-label">COMMIT &amp; AKTIVITAS TERAKHIR</span>
+            <ul class="gh-events-list" id="gh-events-list">
+              <li class="loading-note">Menghubungkan ke GitHub API...</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 5. PENCAPAIAN & SERTIFIKASI + 6. TESTIMONI & REKOMENDASI -->
@@ -484,10 +530,30 @@
       <div class="sheet-section">
         <p class="mono-label">AKSI INTERAKTIF</p>
         <div class="sheet-actions">
+          <button type="button" class="tactile-btn" id="sheet-btn-cmd">Cari Cepat (Ctrl+K)</button>
           <button type="button" class="tactile-btn" id="sheet-btn-red-string">Toggle Red String</button>
           <button type="button" class="tactile-btn" id="sheet-btn-shuffle">Acak Tata Letak</button>
           <button type="button" class="tactile-btn tactile-btn-primary" id="sheet-btn-ping">Ping Semua Demo</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="cmd-backdrop" class="cmd-backdrop" hidden>
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-title">
+      <div class="cmd-top">
+        <span id="cmd-title" class="mono-label">COMMAND PALETTE</span>
+        <button type="button" class="mini-refresh-btn" id="btn-close-cmd">Esc</button>
+      </div>
+      <div class="cmd-input-wrap">
+        <input id="cmd-input" type="search" autocomplete="off" placeholder="Cari bagian, proyek, resume, atau aksi (misal: rust, resume, telegram)..." aria-label="Cari perintah">
+      </div>
+      <ul id="cmd-list" class="cmd-list" role="listbox" aria-label="Daftar perintah"></ul>
+      <div class="cmd-foot">
+        <span>&uarr;&darr; navigasi</span>
+        <span>Enter jalankan</span>
+        <span>Esc tutup</span>
       </div>
     </div>
   </div>

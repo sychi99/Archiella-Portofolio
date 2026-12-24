@@ -1183,5 +1183,245 @@ btnWbReset?.addEventListener('click', () => {
   showToast('Papan 3D dikosongkan');
 });
 
+// Command Palette (Ctrl+K)
+const cmdBackdrop = document.getElementById('cmd-backdrop');
+const cmdInput = document.getElementById('cmd-input');
+const cmdList = document.getElementById('cmd-list');
+const btnOpenCmd = document.getElementById('btn-open-cmd');
+const btnCloseCmd = document.getElementById('btn-close-cmd');
+const sheetBtnCmd = document.getElementById('sheet-btn-cmd');
+
+let cmdFiltered = [];
+let cmdActiveIdx = 0;
+
+function getCommands() {
+  const base = [
+    { label: 'Buka Resume / CV (Print PDF)', tag: 'Halaman', run: () => { window.location.href = '/resume'; } },
+    { label: 'Lompat ke Profil Diri', tag: 'Bagian', run: () => { document.getElementById('profil')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Lompat ke Keahlian & 3D Workbench', tag: 'Bagian', run: () => { document.getElementById('keahlian')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Lompat ke Studi Kasus Proyek', tag: 'Bagian', run: () => { document.getElementById('proyek')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Lompat ke Aktivitas GitHub Live', tag: 'Bagian', run: () => { document.getElementById('github-pulse')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Lompat ke Pencapaian & Sertifikasi (8)', tag: 'Bagian', run: () => { document.getElementById('sertifikasi')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Lompat ke Testimoni & Rekomendasi', tag: 'Bagian', run: () => { document.getElementById('testimoni')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Lompat ke Informasi Kontak', tag: 'Bagian', run: () => { document.getElementById('kontak')?.scrollIntoView({ behavior: 'smooth' }); } },
+    { label: 'Toggle 3D Stage & Tilt', tag: 'Aksi', run: () => { els.btn3dMode?.click(); } },
+    { label: 'Toggle Red String Mode', tag: 'Aksi', run: () => { toggleRedString(); } },
+    { label: 'Acak Tata Letak Kartu (Shuffle)', tag: 'Aksi', run: () => { triggerShuffle(); } },
+    { label: 'Ping Semua Live Demo', tag: 'Aksi', run: () => { pingAllDemos(); showToast('Menguji status semua demo...'); } },
+    { label: 'Salin Email Profesional', tag: 'Kontak', run: () => { els.btnCopyEmail?.click(); } },
+    { label: 'Buka Telegram (@Archiellazt)', tag: 'Kontak', run: () => { window.open(state.profile?.contact?.telegram || 'https://t.me/Archiellazt', '_blank', 'noopener'); } },
+    { label: 'Buka GitHub (@sychi99)', tag: 'Kontak', run: () => { window.open(state.profile?.contact?.github || 'https://github.com/sychi99', '_blank', 'noopener'); } }
+  ];
+
+  const projCmds = (state.projects || []).map((p) => ({
+    label: `Proyek: ${p.title}`,
+    tag: p.category || 'Proyek',
+    run: () => { window.open(p.demoUrl, '_blank', 'noopener'); }
+  }));
+
+  return [...base, ...projCmds];
+}
+
+function renderCmdList() {
+  if (!cmdList) return;
+  const q = (cmdInput?.value || '').trim().toLowerCase();
+  const all = getCommands();
+  cmdFiltered = q ? all.filter((c) => `${c.label} ${c.tag}`.toLowerCase().includes(q)) : all;
+  if (cmdActiveIdx >= cmdFiltered.length) cmdActiveIdx = 0;
+
+  if (!cmdFiltered.length) {
+    cmdList.innerHTML = '<li class="empty-note" style="padding:0.75rem;">Tidak ada perintah yang cocok.</li>';
+    return;
+  }
+
+  cmdList.innerHTML = cmdFiltered
+    .map(
+      (c, idx) => `
+        <li>
+          <button type="button" class="cmd-item ${idx === cmdActiveIdx ? 'is-selected' : ''}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === cmdActiveIdx}">
+            <span>${escapeHtml(c.label)}</span>
+            <span class="cmd-item-tag">${escapeHtml(c.tag)}</span>
+          </button>
+        </li>
+      `
+    )
+    .join('');
+}
+
+function openCmdPalette() {
+  if (!cmdBackdrop) return;
+  cmdBackdrop.hidden = false;
+  if (cmdInput) {
+    cmdInput.value = '';
+    cmdActiveIdx = 0;
+    renderCmdList();
+    setTimeout(() => cmdInput.focus(), 20);
+  }
+}
+
+function closeCmdPalette() {
+  if (!cmdBackdrop) return;
+  cmdBackdrop.hidden = true;
+}
+
+btnOpenCmd?.addEventListener('click', openCmdPalette);
+btnCloseCmd?.addEventListener('click', closeCmdPalette);
+sheetBtnCmd?.addEventListener('click', () => {
+  closeMobileSheet();
+  openCmdPalette();
+});
+cmdBackdrop?.addEventListener('click', (e) => {
+  if (e.target === cmdBackdrop) closeCmdPalette();
+});
+cmdInput?.addEventListener('input', () => {
+  cmdActiveIdx = 0;
+  renderCmdList();
+});
+cmdList?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cmd-idx]');
+  if (!btn) return;
+  const item = cmdFiltered[Number(btn.dataset.cmdIdx)];
+  closeCmdPalette();
+  item?.run();
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
+    else openCmdPalette();
+    return;
+  }
+  if (!cmdBackdrop || cmdBackdrop.hidden) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeCmdPalette();
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (cmdFiltered.length) {
+      cmdActiveIdx = (cmdActiveIdx + 1) % cmdFiltered.length;
+      renderCmdList();
+    }
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (cmdFiltered.length) {
+      cmdActiveIdx = (cmdActiveIdx - 1 + cmdFiltered.length) % cmdFiltered.length;
+      renderCmdList();
+    }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const item = cmdFiltered[cmdActiveIdx];
+    closeCmdPalette();
+    item?.run();
+  }
+});
+
+// Live GitHub Activity Pulse (@sychi99, cached 15 min in sessionStorage)
+function formatRelativeTime(iso) {
+  const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))} mnt lalu`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
+  return `${Math.floor(diffSec / 86400)} hari lalu`;
+}
+
+function renderGithubPulse(data) {
+  const repoCountEl = document.getElementById('gh-repo-count');
+  const langBarEl = document.getElementById('gh-lang-bar');
+  const langLegendEl = document.getElementById('gh-lang-legend');
+  const eventsEl = document.getElementById('gh-events-list');
+  if (!langBarEl || !langLegendEl || !eventsEl) return;
+
+  const palette = ['#e04a2a', '#2e7fa4', '#1b1512', '#8c6d46', '#6b8e6b'];
+  if (repoCountEl) {
+    repoCountEl.textContent = `${data.repoCount || 0} repo publik`;
+  }
+
+  const langs = Array.isArray(data.languages) ? data.languages : [];
+  if (langs.length) {
+    langBarEl.innerHTML = langs
+      .map((l, i) => `<span class="gh-lang-seg" style="width:${l.pct}%;background:${palette[i % palette.length]}" title="${escapeHtml(l.name)} ${l.pct}%"></span>`)
+      .join('');
+    langLegendEl.innerHTML = langs
+      .map((l, i) => `<li><span class="gh-swatch" style="background:${palette[i % palette.length]}"></span><strong>${escapeHtml(l.name)}</strong> ${l.pct}%</li>`)
+      .join('');
+  } else {
+    langLegendEl.innerHTML = '<li class="empty-note">Data bahasa belum tersedia.</li>';
+  }
+
+  const events = Array.isArray(data.events) ? data.events : [];
+  eventsEl.innerHTML = events.length
+    ? events
+        .map(
+          (ev) => `
+            <li class="gh-event-item">
+              <div class="gh-event-meta">
+                <a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.repo)}</a>
+                <span>${escapeHtml(formatRelativeTime(ev.createdAt))}</span>
+              </div>
+              <p class="gh-event-msg">${escapeHtml(ev.summary)}</p>
+            </li>
+          `
+        )
+        .join('')
+    : '<li class="empty-note">Belum ada aktivitas publik terbaru.</li>';
+}
+
+async function loadGithubPulse() {
+  const cacheKey = 'cp_gh_pulse_v1';
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+    if (cached && Date.now() - cached.savedAt < 15 * 60 * 1000) {
+      renderGithubPulse(cached.data);
+      return;
+    }
+  } catch {}
+
+  try {
+    const [reposRes, eventsRes] = await Promise.all([
+      fetch('https://api.github.com/users/sychi99/repos?sort=updated&per_page=15'),
+      fetch('https://api.github.com/users/sychi99/events/public?per_page=10')
+    ]);
+    if (!reposRes.ok) throw new Error('GitHub API limit');
+    const repos = await reposRes.json();
+    const rawEvents = eventsRes.ok ? await eventsRes.json() : [];
+
+    const ownRepos = (Array.isArray(repos) ? repos : []).filter((r) => !r.fork);
+    const counts = {};
+    ownRepos.forEach((r) => {
+      if (r.language) counts[r.language] = (counts[r.language] || 0) + 1;
+    });
+    const totalLang = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+    const languages = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, c]) => ({ name, pct: Math.round((c / totalLang) * 100) }));
+
+    const events = [];
+    for (const ev of Array.isArray(rawEvents) ? rawEvents : []) {
+      if (events.length >= 3) break;
+      const repoName = ev.repo?.name || 'sychi99';
+      const repoUrl = `https://github.com/${repoName}`;
+      if (ev.type === 'PushEvent') {
+        const msg = ev.payload?.commits?.[0]?.message?.split('\n')[0] || 'Push pembaruan kode';
+        events.push({ repo: repoName.replace(/^sychi99\//, ''), url: repoUrl, summary: msg, createdAt: ev.created_at });
+      } else if (ev.type === 'CreateEvent') {
+        events.push({ repo: repoName.replace(/^sychi99\//, ''), url: repoUrl, summary: `Membuat ${ev.payload?.ref_type || 'branch/repo'} baru`, createdAt: ev.created_at });
+      } else if (ev.type === 'PullRequestEvent') {
+        events.push({ repo: repoName.replace(/^sychi99\//, ''), url: repoUrl, summary: `PR: ${ev.payload?.pull_request?.title || 'Kontribusi'}`, createdAt: ev.created_at });
+      }
+    }
+
+    const pulseData = { repoCount: ownRepos.length, languages, events };
+    try {
+      sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), data: pulseData }));
+    } catch {}
+    renderGithubPulse(pulseData);
+  } catch {
+    const eventsEl = document.getElementById('gh-events-list');
+    if (eventsEl) eventsEl.innerHTML = '<li class="empty-note">GitHub API sedang limit. Coba muat ulang beberapa saat lagi.</li>';
+  }
+}
+
 updateReadProgress();
 loadHub();
+loadGithubPulse();

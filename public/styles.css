@@ -158,6 +158,238 @@ body.red-string-on .red-string-layer {
   box-shadow: 1px 1px 0 var(--ink);
 }
 
+.nav-cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.kbd-chip {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--bg-paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 0.08rem 0.35rem;
+}
+
+/* Command Palette Modal (Ctrl+K) */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 21, 18, 0.62);
+  z-index: 150;
+  display: grid;
+  place-items: start center;
+  padding: min(11vh, 5.5rem) 1rem 1rem;
+}
+
+.cmd-backdrop[hidden] {
+  display: none;
+}
+
+.cmd-dialog {
+  width: min(560px, 100%);
+  background: var(--surface-paper);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  max-height: 76dvh;
+}
+
+.cmd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 2px dashed rgba(27, 21, 18, 0.25);
+}
+
+.cmd-input-wrap {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.cmd-input-wrap input {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 16px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0.55rem 0.7rem;
+}
+
+.cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-paper);
+  color: var(--ink);
+  border: 1.5px solid transparent;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmd-item:hover,
+.cmd-item.is-selected {
+  background: var(--ink);
+  color: var(--surface-paper);
+  border-color: var(--ink);
+}
+
+.cmd-item-tag {
+  font-size: 0.66rem;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+.cmd-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-top: 2px dashed rgba(27, 21, 18, 0.25);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+/* Live GitHub Activity Pulse */
+.gh-pulse-card {
+  margin-top: 2.25rem;
+  transform: none;
+}
+
+.gh-pulse-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.gh-pulse-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  gap: 1.25rem;
+}
+
+.gh-lang-panel,
+.gh-events-panel {
+  background: var(--bg-paper);
+  border: 2px solid var(--ink);
+  padding: 0.9rem 1rem;
+  min-width: 0;
+}
+
+.gh-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.gh-lang-bar {
+  display: flex;
+  height: 14px;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  background: var(--surface-paper);
+}
+
+.gh-lang-seg {
+  height: 100%;
+}
+
+.gh-lang-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.gh-lang-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gh-swatch {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  display: inline-block;
+}
+
+.gh-events-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.gh-event-item {
+  border-bottom: 1px dashed rgba(27, 21, 18, 0.24);
+  padding-bottom: 0.45rem;
+  font-size: 0.88rem;
+}
+
+.gh-event-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.gh-event-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.gh-event-meta a {
+  color: var(--blue-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gh-event-msg {
+  margin: 0.15rem 0 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 /* Masthead Hero matching design.md & 495.png */
 .masthead-stage {
   position: relative;
@@ -2021,7 +2253,8 @@ body.mode-3d-on .reveal-3d.is-revealed {
 
 /* Responsive: 3-state layout (Desktop > 1024px, Tablet 641-1024px, Mobile <= 640px) */
 @media (max-width: 1024px) {
-  .workbench-grid {
+  .workbench-grid,
+  .gh-pulse-grid {
     grid-template-columns: 1fr;
   }
 
