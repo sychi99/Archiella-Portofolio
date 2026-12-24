@@ -30,6 +30,7 @@
     "hard": [
       "JavaScript (Intermediate) & TypeScript (ES2024)",
       "React Frontend Development, HTML5 & CSS Modern",
+      "Interactive 3D Web Animation (CSS 3D & Motion)",
       "Algorithms, Data Structures & Problem Solving (Intermediate)",
       "Python Programming",
       "Node.js & Express REST API",
@@ -68,7 +69,7 @@
   ],
   "resumeSkills": {
     "languages": "JavaScript (Intermediate), TypeScript, Python, HTML5, CSS3",
-    "frameworks": "React, Node.js, Express, Tailwind CSS, Discord.js v14, Baileys, Machine Learning (Klasifikasi, Regresi, Clustering)",
+    "frameworks": "React, Node.js, Express, Tailwind CSS, CSS 3D Animation, Discord.js v14, Baileys, Machine Learning (Klasifikasi, Regresi, Clustering)",
     "database": "SQLite (node:sqlite), JSON File Storage, Google Apps Script",
     "tools": "Git, GitHub, AWS Cloud, Kiro IDE, Jupyter Notebook, Google Colab, Docker, Linux VPS, Pterodactyl, Vercel"
   },

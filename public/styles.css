@@ -1303,6 +1303,7 @@ body.mode-3d-off .zine-3d-stack {
   grid-template-columns: 1.15fr 1fr 1fr;
   gap: 1.5rem;
   align-items: start;
+  perspective: 1100px;
 }
 
 .skill-panel {
@@ -1310,6 +1311,35 @@ body.mode-3d-off .zine-3d-stack {
   border: 2px solid var(--ink);
   padding: 1.2rem 1.25rem;
   box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.mode-3d-on .skill-panel {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+body.mode-3d-on .skill-panel.is-tilting {
+  transition: transform 0.08s ease-out, box-shadow 0.16s ease;
+  box-shadow: 8px 12px 0 var(--ink);
+}
+
+body.mode-3d-on .skill-panel .mono-label {
+  transform: translateZ(14px);
+}
+
+body.mode-3d-on .skill-cutout {
+  transform: translateZ(10px);
+}
+
+body.mode-3d-on .skill-cutout:hover {
+  transform: translateZ(26px) translateY(-3px) rotate(-1.5deg);
+  box-shadow: 4px 6px 0 var(--ink);
+}
+
+body.mode-3d-on .skill-cutout.is-pinned {
+  transform: translateZ(24px) rotate(1deg);
+  box-shadow: 4px 5px 0 var(--red);
 }
 
 .skill-plain-list {

@@ -978,11 +978,11 @@ if (els.hero3dStage) {
   els.hero3dStage.addEventListener('pointercancel', endDrag);
 }
 
-// 3D Perspective Tilt on .paper-scrap cards (desktop pointer hover)
+// 3D Perspective Tilt on .paper-scrap & .skill-panel cards (desktop pointer hover)
 let activeTiltCard = null;
 document.addEventListener('pointermove', (e) => {
   if (!state.mode3d || e.pointerType !== 'mouse' || window.innerWidth <= 768) return;
-  const card = e.target.closest('.paper-scrap');
+  const card = e.target.closest('.paper-scrap, .skill-panel');
   if (activeTiltCard && activeTiltCard !== card) {
     activeTiltCard.classList.remove('is-tilting');
     activeTiltCard.style.transform = '';
@@ -992,10 +992,11 @@ document.addEventListener('pointermove', (e) => {
   const rect = card.getBoundingClientRect();
   const nx = (e.clientX - rect.left) / rect.width - 0.5;
   const ny = (e.clientY - rect.top) / rect.height - 0.5;
-  const rx = (-ny * 6.5).toFixed(2);
-  const ry = (nx * 6.5).toFixed(2);
+  const strength = card.classList.contains('skill-panel') ? 9.5 : 6.5;
+  const rx = (-ny * strength).toFixed(2);
+  const ry = (nx * strength).toFixed(2);
   card.classList.add('is-tilting');
-  card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+  card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;
   activeTiltCard = card;
 });
 
