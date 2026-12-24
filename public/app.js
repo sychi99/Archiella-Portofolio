@@ -12,6 +12,7 @@ const state = {
   deckMode: true,
   mode3d: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   lang: localStorage.getItem('cp_lang') === 'en' ? 'en' : 'id',
+  lastRssMb: null,
   toastTimer: null,
   auth: { user: null, providers: { github: false, google: false } }
 };
@@ -300,10 +301,14 @@ function renderAchievements() {
 
 function renderTelemetry(status) {
   if (!status || !status.memory) return;
+  state.lastRssMb = status.memory.processRssMb;
   els.statRam.textContent = `${status.memory.systemUsedGb} / ${status.memory.systemTotalGb} GB (${status.memory.systemUsedPercent}%)`;
   els.statRss.textContent = `${status.memory.processRssMb} MB`;
   els.statUptime.textContent = formatUptime(status.uptimeSeconds);
   els.statViews.textContent = String(state.analytics.totalViews || 0);
+  if (typeof renderWorkbench === 'function' && wbSelected.length) {
+    renderWorkbench();
+  }
 }
 
 function pingBadgeHtml(projectId) {
@@ -1098,7 +1103,7 @@ const btnWbReset = document.getElementById('btn-wb-reset');
 const wbSelected = [];
 
 const WB_NOTES = {
-  Rust: 'Axum + Tokio (~2.2 MB RAM)',
+  Rust: 'Axum + Tokio (Ringan & Cepat)',
   'Node.js': 'Zero-deps REST & SSR',
   React: 'SPA & UI Interaktif',
   TypeScript: 'Type-safe Backend/Frontend',
@@ -1107,6 +1112,13 @@ const WB_NOTES = {
   Bot: 'Discord.js v14 & Baileys WA',
   Python: 'Python & Machine Learning'
 };
+
+function getWbNote(tok) {
+  if (tok === 'Rust' && state.lastRssMb != null) {
+    return `Axum + Tokio (${state.lastRssMb} MB RAM)`;
+  }
+  return WB_NOTES[tok] || 'Stack';
+}
 
 function renderWorkbench() {
   if (!wbPlacedLayer || !wbReceiptItems || !wbMatchList) return;
@@ -1129,7 +1141,7 @@ function renderWorkbench() {
   }
 
   wbReceiptItems.innerHTML = wbSelected
-    .map((tok) => `<li><strong>${escapeHtml(tok)}</strong><span>${escapeHtml(WB_NOTES[tok] || 'Stack')}</span></li>`)
+    .map((tok) => `<li><strong>${escapeHtml(tok)}</strong><span>${escapeHtml(getWbNote(tok))}</span></li>`)
     .join('');
 
   const matched = state.projects.filter((proj) => {
