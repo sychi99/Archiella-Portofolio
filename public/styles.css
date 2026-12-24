@@ -935,6 +935,89 @@ body.mode-3d-off .zine-3d-stack {
   padding: 0.75rem 0.9rem;
 }
 
+.print-cover.has-preview {
+  height: 196px;
+  padding: 0.55rem 0.65rem;
+  background: var(--bg-paper);
+  cursor: zoom-in;
+}
+
+.print-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.28s ease;
+}
+
+.print-cover.has-preview:hover .print-cover-img {
+  transform: scale(1.03);
+}
+
+.print-cover.has-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(27, 21, 18, 0.55) 0%, rgba(27, 21, 18, 0.05) 45%, transparent 100%);
+  pointer-events: none;
+}
+
+.preview-zoom-pill {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+  color: var(--surface-paper);
+  border: 1.5px solid var(--surface-paper);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.16rem 0.45rem;
+}
+
+/* Lightbox Modal */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 21, 18, 0.8);
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.lightbox-backdrop[hidden] {
+  display: none;
+}
+
+.lightbox-dialog {
+  width: min(980px, 100%);
+  max-height: 92dvh;
+  background: var(--surface-paper);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lightbox-img {
+  width: 100%;
+  max-height: 78dvh;
+  object-fit: contain;
+  border: 2px solid var(--ink);
+  background: #ffffff;
+}
+
 .art-split-circle {
   background:
     radial-gradient(circle, rgba(27, 21, 18, 0.35) 1.5px, transparent 1.6px) 0 0 / 8px 8px,
@@ -2346,8 +2429,8 @@ body.mode-3d-on .reveal-3d.is-revealed {
 
   /* Collapse top desktop nav into compact header bar; primary nav lives in bottom dock */
   .zine-nav {
-    justify-content: space-between;
-    gap: 0.5rem;
+    justify-content: flex-end;
+    gap: 0.45rem;
     margin-bottom: 1rem;
   }
 
@@ -2359,8 +2442,7 @@ body.mode-3d-on .reveal-3d.is-revealed {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-    padding: 0.45rem 0.9rem;
-    margin-left: auto;
+    padding: 0.45rem 0.75rem;
   }
 
   .mobile-dock {

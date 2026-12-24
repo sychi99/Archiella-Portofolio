@@ -11,6 +11,7 @@ const state = {
   shuffled: false,
   deckMode: true,
   mode3d: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  lang: localStorage.getItem('cp_lang') === 'en' ? 'en' : 'id',
   toastTimer: null,
   auth: { user: null, providers: { github: false, google: false } }
 };
@@ -314,6 +315,26 @@ function pingBadgeHtml(projectId) {
   return `<span class="ping-pill is-down">Offline (${escapeHtml(ping.error || ping.statusCode)})</span>`;
 }
 
+function renderCoverHtml(proj, fallbackBadge) {
+  if (proj.previewImage) {
+    const zoomLabel = state.lang === 'en' ? 'Zoom UI' : 'Lihat UI';
+    return `
+      <div class="print-cover has-preview" role="button" tabindex="0" data-preview-src="${escapeHtml(proj.previewImage)}" data-preview-title="${escapeHtml(proj.title)}" aria-label="${escapeHtml(zoomLabel)} ${escapeHtml(proj.title)}">
+        <img class="print-cover-img" src="${escapeHtml(proj.previewImage)}" alt="Screenshot ${escapeHtml(proj.title)}" loading="lazy">
+        <span class="cover-badge">${escapeHtml(proj.category || fallbackBadge)}</span>
+        <span class="preview-zoom-pill">${escapeHtml(zoomLabel)} &#8599;</span>
+      </div>
+    `;
+  }
+  const artClass = `art-${proj.artStyle || 'halftone-grid'}`;
+  return `
+    <div class="print-cover ${escapeHtml(artClass)}">
+      <span class="cover-badge">${escapeHtml(proj.category || fallbackBadge)}</span>
+      <span class="cover-num">${escapeHtml(proj.number || '00')}</span>
+    </div>
+  `;
+}
+
 function renderFeatured() {
   const featured = state.projects.find((p) => p.featured) || state.projects[0];
   if (!featured) {
@@ -321,17 +342,15 @@ function renderFeatured() {
     return;
   }
 
-  const artClass = `art-${featured.artStyle || 'split-circle'}`;
   const stacks = (featured.stack || [])
     .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
     .join('');
-  const ctaLabel = featured.ctaLabel || 'Buka Live Demo';
+  const ctaLabel = state.lang === 'en'
+    ? (featured.category === 'Live Demo' ? 'Open Live Demo' : 'Open GitHub Repo')
+    : (featured.ctaLabel || 'Buka Live Demo');
 
   els.featuredContent.innerHTML = `
-    <div class="print-cover ${escapeHtml(artClass)}">
-      <span class="cover-badge">${escapeHtml(featured.category || 'Proyek Unggulan')}</span>
-      <span class="cover-num">${escapeHtml(featured.number || '01')}</span>
-    </div>
+    ${renderCoverHtml(featured, 'Proyek Unggulan')}
     <h2 class="card-title">${escapeHtml(featured.title)}</h2>
     <p class="card-summary">${escapeHtml(featured.summary)}</p>
     <div class="stack-row">${stacks}</div>
@@ -390,25 +409,33 @@ function renderArchive() {
   els.projectsGrid.innerHTML = list
     .map((proj) => {
       const tapeClass = `tape-${proj.tapeColor || 'blue'}`;
-      const artClass = `art-${proj.artStyle || 'halftone-grid'}`;
       const stacks = (proj.stack || [])
         .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
         .join('');
-      const ctaLabel = proj.ctaLabel || 'Buka Live Demo';
+      const ctaLabel = state.lang === 'en'
+        ? (proj.category === 'Live Demo' ? 'Open Live Demo' : 'Open GitHub Repo')
+        : (proj.ctaLabel || 'Buka Live Demo');
       const repoBtn =
         proj.repoUrl && proj.repoUrl !== proj.demoUrl
-          ? `<a class="tactile-btn" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer">Kode Sumber</a>`
+          ? `<a class="tactile-btn" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer">${state.lang === 'en' ? 'Source Code' : 'Kode Sumber'}</a>`
           : '';
+
+      const caseSummary = state.lang === 'en'
+        ? 'View Case Study (Background, Role, Impact)'
+        : 'Lihat Studi Kasus (Latar Belakang, Peran, Dampak)';
+      const lblBg = state.lang === 'en' ? 'Background &amp; Goal' : 'Latar Belakang &amp; Tujuan';
+      const lblRole = state.lang === 'en' ? 'Role &amp; Process' : 'Peran &amp; Proses Kerja';
+      const lblImp = state.lang === 'en' ? 'Outcome / Impact' : 'Hasil / Dampak';
 
       const caseStudyHtml =
         proj.background || proj.roleProcess || proj.impact
           ? `
             <details class="case-details">
-              <summary>Lihat Studi Kasus (Latar Belakang, Peran, Dampak)</summary>
+              <summary>${caseSummary}</summary>
               <dl class="case-dl">
-                ${proj.background ? `<div><dt>Latar Belakang &amp; Tujuan</dt><dd>${escapeHtml(proj.background)}</dd></div>` : ''}
-                ${proj.roleProcess ? `<div><dt>Peran &amp; Proses Kerja</dt><dd>${escapeHtml(proj.roleProcess)}</dd></div>` : ''}
-                ${proj.impact ? `<div><dt>Hasil / Dampak</dt><dd>${escapeHtml(proj.impact)}</dd></div>` : ''}
+                ${proj.background ? `<div><dt>${lblBg}</dt><dd>${escapeHtml(proj.background)}</dd></div>` : ''}
+                ${proj.roleProcess ? `<div><dt>${lblRole}</dt><dd>${escapeHtml(proj.roleProcess)}</dd></div>` : ''}
+                ${proj.impact ? `<div><dt>${lblImp}</dt><dd>${escapeHtml(proj.impact)}</dd></div>` : ''}
               </dl>
             </details>
           `
@@ -417,10 +444,7 @@ function renderArchive() {
       return `
         <article class="paper-scrap" data-string-node="proj-${escapeHtml(proj.id)}">
           <div class="washi-tape ${escapeHtml(tapeClass)}" aria-hidden="true"></div>
-          <div class="print-cover ${escapeHtml(artClass)}">
-            <span class="cover-badge">${escapeHtml(proj.category || 'Live Demo')}</span>
-            <span class="cover-num">${escapeHtml(proj.number || '00')}</span>
-          </div>
+          ${renderCoverHtml(proj, 'Live Demo')}
           <h3 class="card-title">${escapeHtml(proj.title)}</h3>
           <p class="card-summary">${escapeHtml(proj.summary)}</p>
           <div class="stack-row">${stacks}</div>
@@ -1437,6 +1461,154 @@ async function loadGithubPulse() {
   }
 }
 
+// Screenshot Lightbox Modal
+const lightboxBackdrop = document.getElementById('lightbox-backdrop');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const btnCloseLightbox = document.getElementById('btn-close-lightbox');
+
+function openLightbox(src, title) {
+  if (!lightboxBackdrop || !lightboxImg) return;
+  lightboxImg.src = src;
+  lightboxImg.alt = title || 'Preview proyek';
+  if (lightboxCaption) lightboxCaption.textContent = title || 'PREVIEW PROYEK';
+  lightboxBackdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  if (!lightboxBackdrop) return;
+  lightboxBackdrop.hidden = true;
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-preview-src]');
+  if (trigger) openLightbox(trigger.dataset.previewSrc, trigger.dataset.previewTitle);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && lightboxBackdrop && !lightboxBackdrop.hidden) {
+    closeLightbox();
+    return;
+  }
+  if (e.key === 'Enter' || e.key === ' ') {
+    const trigger = e.target.closest('[data-preview-src]');
+    if (trigger) {
+      e.preventDefault();
+      openLightbox(trigger.dataset.previewSrc, trigger.dataset.previewTitle);
+    }
+  }
+});
+
+btnCloseLightbox?.addEventListener('click', closeLightbox);
+lightboxBackdrop?.addEventListener('click', (e) => {
+  if (e.target === lightboxBackdrop) closeLightbox();
+});
+
+// ID / EN Language Toggle
+const btnLangToggle = document.getElementById('btn-lang-toggle');
+const sheetBtnLang = document.getElementById('sheet-btn-lang');
+
+const EN_OWNER_COPY = {
+  availability: 'Open for Engineering Opportunities & Collaboration',
+  summary: 'I am Abdul Muhaiminul Qudus, an Informatics undergraduate at Universitas Siliwangi focusing on full-stack web applications, automation services, and self-hosted infrastructure.',
+  aboutDetail: 'In every project, I prioritize lightweight and maintainable architecture. My work spans zero-dependency analytics dashboards, Discord and WhatsApp bot integrations, and migrating this portfolio backend to Rust Axum so it stays fast and lightweight. I handle development end to end, from implementation to deployment, OAuth authentication, and mobile optimization.',
+  education: 'B.Sc. in Informatics, Universitas Siliwangi.',
+  experience: 'Independently built open-source projects on GitHub (@sychi99), including Dashboard-Dasis (student analytics), MeoWallet (Discord + web finance tracker), WhatsApp-Service (Baileys REST API), and this Rust Axum Portfolio Hub.',
+  careerInterest: 'Open to internships and Full-Stack Web Developer or Backend Engineer roles (Node.js, TypeScript, and Rust) focused on performance and reliability.',
+  valueProposition: 'Delivering production-ready applications with efficient resource usage and verifiable live demos.'
+};
+
+function applyLanguage(lang) {
+  state.lang = lang === 'en' ? 'en' : 'id';
+  localStorage.setItem('cp_lang', state.lang);
+  document.documentElement.lang = state.lang;
+  const isEn = state.lang === 'en';
+
+  if (btnLangToggle) btnLangToggle.textContent = isEn ? 'EN / ID' : 'ID / EN';
+  if (sheetBtnLang) sheetBtnLang.textContent = isEn ? 'Language: EN' : 'Bahasa: ID';
+
+  const navTexts = isEn
+    ? ['Contents', 'About', 'Skills', 'Case Studies', 'Certificates', 'Testimonials', 'Contact']
+    : ['Daftar Isi', 'Profil', 'Keahlian', 'Studi Kasus', 'Sertifikasi', 'Testimoni', 'Kontak'];
+  document.querySelectorAll('.zine-nav .nav-link').forEach((a, i) => {
+    if (navTexts[i]) a.textContent = navTexts[i];
+  });
+
+  const searchSpan = document.querySelector('#btn-open-cmd [data-i18n="nav_search"]');
+  if (searchSpan) searchSpan.textContent = isEn ? 'Search' : 'Cari';
+
+  const dockTexts = isEn
+    ? ['Cover', 'About', 'Projects', 'Contact', 'Menu']
+    : ['Sampul', 'Profil', 'Proyek', 'Kontak', 'Menu'];
+  document.querySelectorAll('#mobile-dock .dock-item span').forEach((sp, i) => {
+    if (dockTexts[i]) sp.textContent = dockTexts[i];
+  });
+
+  const headingMap = [
+    ['profil-heading', isEn ? 'ABOUT <span class="hl-red">ME</span>' : 'PROFIL <span class="hl-red">DIRI</span>'],
+    ['keahlian-heading', isEn ? 'SKILLS &amp; <span class="hl-blue">TOOLS</span>' : 'KEAHLIAN &amp; <span class="hl-blue">TOOLS</span>'],
+    ['proyek-heading', isEn ? 'PROJECT <span class="hl-red">CASE STUDIES</span>' : 'STUDI KASUS <span class="hl-red">PROYEK</span>'],
+    ['kontak-heading', isEn ? 'CONTACT <span class="hl-red">INFO</span>' : 'INFORMASI <span class="hl-red">KONTAK</span>']
+  ];
+  headingMap.forEach(([id, html]) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+
+  const certH = document.querySelector('#sertifikasi .scrap-heading');
+  if (certH) certH.innerHTML = isEn ? 'ACHIEVEMENTS &amp; <span class="hl-blue">CERTIFICATES</span>' : 'PENCAPAIAN &amp; <span class="hl-blue">SERTIFIKASI</span>';
+  const testH = document.querySelector('#testimoni .scrap-heading');
+  if (testH) testH.innerHTML = isEn ? 'TESTIMONIALS &amp; <span class="hl-red">REVIEWS</span>' : 'TESTIMONI &amp; <span class="hl-red">REKOMENDASI</span>';
+  const wbH = document.querySelector('#stack-workbench .scrap-heading');
+  if (wbH) wbH.innerHTML = isEn ? 'BUILD YOUR <span class="hl-red">STACK</span>' : 'RAKIT <span class="hl-red">STACK</span> PROYEKMU';
+  const ghH = document.querySelector('#github-pulse .scrap-heading');
+  if (ghH) ghH.innerHTML = isEn ? 'LATEST <span class="hl-blue">GITHUB</span> ACTIVITY' : 'AKTIVITAS <span class="hl-blue">GITHUB</span> TERBARU';
+
+  if (state.profile?.owner) {
+    const o = state.profile.owner;
+    if (els.ownerAvailability) els.ownerAvailability.textContent = isEn ? EN_OWNER_COPY.availability : (o.availability || '');
+    if (els.ownerSummary) els.ownerSummary.textContent = isEn ? EN_OWNER_COPY.summary : (o.summary || '');
+    if (els.ownerDetail) els.ownerDetail.textContent = isEn ? EN_OWNER_COPY.aboutDetail : (o.aboutDetail || '');
+    if (els.ownerEducation) els.ownerEducation.textContent = isEn ? EN_OWNER_COPY.education : (o.education || '');
+    if (els.ownerExperience) els.ownerExperience.textContent = isEn ? EN_OWNER_COPY.experience : (o.experience || '');
+    if (els.ownerCareer) els.ownerCareer.textContent = isEn ? EN_OWNER_COPY.careerInterest : (o.careerInterest || '');
+    if (els.ownerValue) els.ownerValue.textContent = isEn ? EN_OWNER_COPY.valueProposition : (o.valueProposition || '');
+  }
+
+  const factLabels = isEn
+    ? ['EDUCATION', 'EXPERIENCE & PROJECTS', 'CAREER INTEREST', 'VALUE PROPOSITION']
+    : ['LATAR BELAKANG PENDIDIKAN', 'PENGALAMAN KERJA & PROYEK', 'MINAT KARIER', 'NILAI JUAL UTAMA'];
+  document.querySelectorAll('.about-facts .fact-item dt').forEach((dt, i) => {
+    if (factLabels[i]) dt.textContent = factLabels[i];
+  });
+
+  const footerP = document.querySelector('.zine-footer p');
+  if (footerP) {
+    footerP.innerHTML = isEn
+      ? '&copy; 2026 Abdul Muhaiminul Qudus. All rights reserved.'
+      : '&copy; 2026 Abdul Muhaiminul Qudus. Hak cipta dilindungi.';
+  }
+
+  if (state.projects.length) {
+    renderFeatured();
+    renderArchive();
+  }
+}
+
+function toggleLanguage() {
+  const next = state.lang === 'id' ? 'en' : 'id';
+  applyLanguage(next);
+  showToast(next === 'en' ? 'Switched to English (EN)' : 'Bahasa diubah ke Indonesia (ID)');
+}
+
+btnLangToggle?.addEventListener('click', toggleLanguage);
+sheetBtnLang?.addEventListener('click', () => {
+  closeMobileSheet();
+  toggleLanguage();
+});
+
 updateReadProgress();
-loadHub();
+loadHub().then(() => applyLanguage(state.lang));
 loadGithubPulse();

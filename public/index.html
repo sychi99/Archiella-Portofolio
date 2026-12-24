@@ -37,9 +37,10 @@
       <a href="#proyek" class="nav-link">Studi Kasus</a>
       <a href="#sertifikasi" class="nav-link">Sertifikasi</a>
       <a href="#testimoni" class="nav-link">Testimoni</a>
-      <a href="#kontak" class="nav-link">Kontak</a>
+      <a href="#kontak" class="nav-link" data-i18n="nav_contact">Kontak</a>
+      <button type="button" class="nav-action nav-lang-btn" id="btn-lang-toggle" aria-label="Ganti bahasa Indonesia / English">ID / EN</button>
       <button type="button" class="nav-action nav-cmd-btn" id="btn-open-cmd" aria-label="Buka Command Palette (Ctrl+K)">
-        <span>Cari</span>
+        <span data-i18n="nav_search">Cari</span>
         <kbd class="kbd-chip">Ctrl K</kbd>
       </button>
       <a href="/resume" class="nav-action">Resume / CV</a>
@@ -542,12 +543,24 @@
       <div class="sheet-section">
         <p class="mono-label">AKSI INTERAKTIF</p>
         <div class="sheet-actions">
+          <button type="button" class="tactile-btn" id="sheet-btn-lang">Bahasa: ID / EN</button>
           <button type="button" class="tactile-btn" id="sheet-btn-cmd">Cari Cepat (Ctrl+K)</button>
           <button type="button" class="tactile-btn" id="sheet-btn-red-string">Toggle Red String</button>
           <button type="button" class="tactile-btn" id="sheet-btn-shuffle">Acak Tata Letak</button>
           <button type="button" class="tactile-btn tactile-btn-primary" id="sheet-btn-ping">Ping Semua Demo</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div id="lightbox-backdrop" class="lightbox-backdrop" hidden>
+    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+      <div class="lightbox-head">
+        <strong id="lightbox-caption" class="mono-label">PREVIEW PROYEK</strong>
+        <button type="button" class="mini-refresh-btn" id="btn-close-lightbox">Tutup (Esc)</button>
+      </div>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="">
     </div>
   </div>
 
