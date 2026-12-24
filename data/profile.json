@@ -17,15 +17,15 @@
     "role": "Full-Stack Developer & Self-Hosted Builder",
     "location": "Tasikmalaya, Indonesia | UTC+7 (WIB)",
     "availability": "Terbuka untuk Kolaborasi & Peluang Engineering",
-    "summary": "Halo, saya Abdul Muhaiminul Qudus (Aimin), mahasiswa S1 Informatika di Universitas Siliwangi yang senang membangun produk web dan otomasi dari nol sampai benar-benar jalan di produksi.",
-    "aboutDetail": "Saya tipe builder yang pragmatis dan perfeksionis soal efisiensi: saya suka memaksimalkan resource yang ada, mengurangi bloat, dan terus mengiterasi detail kecil sampai nyaman dipakai di desktop maupun HP. Mulai dari dashboard analitik tanpa dependensi eksternal, bot keuangan Discord dan layanan WhatsApp, sampai memigrasikan server portofolio ini ke Rust agar hanya memakai sekitar 2 MB RAM, semua saya kerjakan langsung end-to-end hingga deployment, proxy, autentikasi OAuth, dan CI/CD.",
+    "summary": "Saya Abdul Muhaiminul Qudus, biasa dipanggil Aimin. Sekarang kuliah S1 Informatika di Universitas Siliwangi, dan di luar kelas banyak menghabiskan waktu bikin aplikasi web dan bot yang benar-benar bisa dipakai sehari-hari.",
+    "aboutDetail": "Saya paling tidak suka melihat web yang berat tanpa alasan. Karena itu saya terbiasa mengulik proyek dari awal sampai benar-benar online: mulai dari dashboard data siswa tanpa paket npm sama sekali, bot catatan keuangan di Discord, sampai memindahkan backend portofolio ini ke Rust supaya cuma makan sekitar 2 MB RAM di VPS. Kalau ada tampilan yang masih kepotong di HP atau terasa lambat, biasanya saya bereskan ulang sampai nyaman dipakai.",
     "education": "S1 Informatika Universitas Siliwangi.",
     "educationSchool": "Universitas Siliwangi",
     "educationDegree": "Bachelor of Informatics (S1 Informatika)",
     "educationPeriod": "Present",
-    "experience": "Mengembangkan berbagai proyek nyata di GitHub (@sychi99) secara mandiri: Dashboard-Dasis (zero-dependency analytics), MeoWallet (bot keuangan Discord + Web Dashboard), WhatsApp-Service (REST API & bot Baileys), serta Portfolio Hub ini yang berjalan di Rust Axum.",
-    "careerInterest": "Full-Stack Web Engineering, High-Performance Backend (Rust & Node.js), Sistem Self-Hosted, dan Otomasi Produk.",
-    "valueProposition": "Cepat beradaptasi di berbagai stack, teliti terhadap performa dan pengalaman mobile, serta selalu membuktikan hasil kerja lewat produk live yang bisa langsung diuji."
+    "experience": "Banyak belajar lewat proyek mandiri di GitHub (@sychi99): Dashboard-Dasis untuk monitoring data siswa, MeoWallet untuk catat keuangan lewat Discord dan web, WhatsApp-Service berbasis Baileys, serta web portofolio ini yang berjalan di Rust Axum.",
+    "careerInterest": "Tertarik di posisi Full-Stack Web Developer atau Backend Engineer (Node.js dan Rust), terutama di tim yang peduli performa dan infrastruktur.",
+    "valueProposition": "Setiap proyek biasanya saya selesaikan sampai benar-benar online dan ringan dipakai di HP, jadi hasilnya bisa langsung dicoba lewat live demo."
   },
   "skills": {
     "hard": [
