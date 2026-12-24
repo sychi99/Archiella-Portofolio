@@ -1429,6 +1429,32 @@ body.mode-3d-off .zine-3d-stack {
   gap: 0.7rem;
 }
 
+.about-meta-list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-paper);
+  border: 2px dashed var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.about-meta-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(27, 21, 18, 0.22);
+}
+
+.about-meta-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
 .skill-cutouts {
   list-style: none;
   padding: 0;

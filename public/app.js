@@ -53,6 +53,10 @@ const els = {
   ownerAvailability: document.getElementById('owner-availability'),
   ownerRole: document.getElementById('owner-role'),
   ownerSummary: document.getElementById('owner-summary'),
+  ownerDetail: document.getElementById('owner-detail'),
+  ownerLocation: document.getElementById('owner-location'),
+  ownerLanguages: document.getElementById('owner-languages'),
+  ownerCertSummary: document.getElementById('owner-cert-summary'),
   ownerEducation: document.getElementById('owner-education'),
   ownerExperience: document.getElementById('owner-experience'),
   ownerCareer: document.getElementById('owner-career'),
@@ -206,6 +210,17 @@ function renderProfile() {
   els.ownerAvailability.textContent = owner.availability || 'Tersedia';
   els.ownerRole.textContent = owner.role || '';
   els.ownerSummary.textContent = owner.summary || '';
+  if (els.ownerDetail) els.ownerDetail.textContent = owner.aboutDetail || '';
+  if (els.ownerLocation && owner.location) els.ownerLocation.textContent = owner.location;
+  if (els.ownerLanguages && Array.isArray(p.languagesSpoken) && p.languagesSpoken.length) {
+    els.ownerLanguages.textContent = p.languagesSpoken
+      .map((l) => `${l.name} (${l.level})`)
+      .join(' / ');
+  }
+  if (els.ownerCertSummary && Array.isArray(p.achievements)) {
+    const issuers = Array.from(new Set(p.achievements.map((a) => a.issuer).filter(Boolean)));
+    els.ownerCertSummary.textContent = `${p.achievements.length} Sertifikat (${issuers.join(' & ')})`;
+  }
   els.ownerEducation.textContent = owner.education || 'Belum diisi di data/profile.json';
   els.ownerExperience.textContent = owner.experience || '';
   els.ownerCareer.textContent = owner.careerInterest || '';
