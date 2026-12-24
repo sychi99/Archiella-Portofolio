@@ -27,6 +27,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 1.5rem;
+  overflow-x: clip;
 }
 
 .read-progress {
@@ -2155,25 +2156,24 @@ body.mode-3d-on .reveal-3d.is-revealed {
 
   .archive-controls {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     align-items: stretch;
   }
 
   .filter-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.35rem;
-    scrollbar-width: none;
-  }
-
-  .filter-bar::-webkit-scrollbar {
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    max-width: 100%;
+    overflow-x: visible;
+    padding-bottom: 0.15rem;
   }
 
   .filter-chip {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-height: 44px;
-    padding: 0.5rem 0.9rem;
+    padding: 0.48rem 0.78rem;
   }
 
   .mobile-deck-bar {

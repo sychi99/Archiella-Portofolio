@@ -10,10 +10,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <style>
+    body {
+      padding-bottom: 1.5rem;
+    }
+
     .resume-wrap {
       max-width: 900px;
-      margin: 1.5rem auto 4rem;
-      padding: 0 1.25rem;
+      margin: 1.25rem auto 3rem;
+      padding: 0 1.15rem;
     }
 
     .resume-topbar {
@@ -112,6 +116,8 @@
       color: var(--ink);
       text-decoration: none;
       border-bottom: 1.5px solid var(--blue);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .cv-contacts a:hover {
@@ -199,12 +205,15 @@
     .cv-entry-links a {
       color: var(--red-text);
       font-weight: 700;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .cv-entry-desc {
       margin: 0.25rem 0 0.5rem;
       color: var(--ink-muted);
       font-size: 0.95rem;
+      overflow-wrap: break-word;
     }
 
     .cv-bullets {
@@ -220,14 +229,20 @@
 
     .cv-two-col {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 1rem 1.4rem;
+    }
+
+    .cv-two-col > * {
+      min-width: 0;
     }
 
     .cv-skill-box {
       background: var(--bg-paper);
       border: 2px solid var(--ink);
       padding: 0.85rem 1rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .cv-skill-box h3 {
@@ -238,12 +253,22 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--red-text);
+      overflow-wrap: break-word;
     }
 
     .cv-skill-box p {
       margin: 0;
       font-size: 0.94rem;
       color: var(--ink);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .cv-skill-box a {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .cv-lang-row {
@@ -266,23 +291,58 @@
     }
 
     @media (max-width: 720px) {
+      body {
+        padding-bottom: 1.5rem !important;
+      }
+
+      .resume-wrap {
+        margin: 0.85rem auto 2rem;
+        padding: 0 0.75rem;
+      }
+
+      .resume-topbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+      }
+
+      .resume-topbar .tactile-btn {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.55rem 0.65rem;
+        font-size: 0.74rem;
+        text-align: center;
+      }
+
       .resume-sheet {
-        padding: 2.2rem 1.2rem 1.8rem;
+        padding: 2rem 1rem 1.5rem;
       }
 
       .cv-stamp {
         position: static;
         display: inline-block;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.65rem;
         transform: rotate(2deg);
       }
 
       .cv-name {
         padding-right: 0;
+        font-size: clamp(1.55rem, 6.8vw, 2.1rem);
+      }
+
+      .cv-entry {
+        padding: 0.8rem 0.85rem;
       }
 
       .cv-two-col {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+      }
+
+      .cv-lang-row {
+        gap: 0.5rem;
+        flex-wrap: wrap;
       }
     }
 
