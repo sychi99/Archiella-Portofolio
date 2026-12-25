@@ -30,15 +30,16 @@
   "skills": {
     "hard": [
       "JavaScript (Intermediate) & TypeScript (ES2024)",
-      "React Frontend Development, HTML5 & CSS Modern",
-      "Interactive 3D Web Animation (CSS 3D & Motion)",
+      "Next.js 15, React & Tailwind CSS v4",
+      "Rust (Axum & Tokio) Backend",
+      "Node.js, NestJS & Express REST API",
+      "Real-Time WebSocket (Socket.IO)",
+      "PostgreSQL, Prisma ORM, Redis & SQLite",
+      "Interactive 3D Web Animation (CSS 3D & Framer Motion)",
       "Algorithms, Data Structures & Problem Solving (Intermediate)",
-      "Python Programming",
-      "Node.js & Express REST API",
-      "SQLite (node:sqlite) & Pemodelan Data",
+      "Python Programming & Machine Learning",
       "Bot Automation (Discord.js v14 & Baileys WA)",
       "AWS Cloud & Generative AI Fundamentals",
-      "Machine Learning (Klasifikasi, Regresi, Clustering)",
       "Spec-Driven Development (SDD)"
     ],
     "soft": [
@@ -50,12 +51,13 @@
       "Komunikasi Teknis yang Ringkas"
     ],
     "tools": [
-      "Git & GitHub",
+      "Git & GitHub Actions (CI/CD)",
+      "Docker & Docker Compose",
+      "Prisma Studio & PostgreSQL",
+      "Vercel & Linux VPS (Pterodactyl)",
       "Amazon Web Services (AWS)",
       "Kiro IDE",
       "Jupyter Notebook & Google Colab",
-      "Linux VPS & Pterodactyl Container",
-      "Docker",
       "Google Apps Script",
       "VS Code & Terminal CLI"
     ]
