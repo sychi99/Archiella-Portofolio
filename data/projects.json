@@ -23,8 +23,31 @@
     "year": "2026"
   },
   {
-    "id": "dashboard-dasis",
+    "id": "archie-orbit",
     "number": "02",
+    "title": "ArchieOrbit (Project Mgmt)",
+    "category": "GitHub Project",
+    "featured": false,
+    "summary": "Platform manajemen proyek all-in-one dalam arsitektur monorepo untuk developer, freelancer, dan tim: Next.js, NestJS, Prisma, PostgreSQL, Redis, dan real-time Socket.IO.",
+    "summaryEn": "All-in-one monorepo project management platform for developers, freelancers, and teams built with Next.js, NestJS, Prisma, PostgreSQL, Redis, and real-time Socket.IO.",
+    "background": "Tim developer dan freelancer membutuhkan satu ruang kerja proyek dengan sinkronisasi real-time, kontrak API jelas, serta pemisahan frontend, backend, dan tipe bersama yang rapi.",
+    "backgroundEn": "Developer teams and freelancers need a unified project workspace with real-time sync, clear API contracts, and clean separation across web, API, and shared types.",
+    "roleProcess": "Full-Stack Architect: menyusun monorepo (apps/web Next.js App Router, apps/api NestJS + Socket.IO Gateway, packages/shared), merancang PRD, skema PostgreSQL + strategi Redis, kontrak REST/WS API, dan Docker Compose.",
+    "roleProcessEn": "Full-Stack Architect: structured a monorepo (apps/web Next.js App Router, apps/api NestJS + Socket.IO Gateway, packages/shared), authored PRD, PostgreSQL schema & Redis strategy, REST/WS API contracts, and Docker Compose setup.",
+    "impact": "Menghasilkan fondasi SaaS manajemen proyek yang modular, terdokumentasi penuh (PRD, Database Schema, API Contract), dan siap dikembangkan skala tim.",
+    "impactEn": "Delivers a modular, fully documented SaaS project-management foundation (PRD, Database Schema, API Contract) ready for team-scale development.",
+    "stack": ["Next.js", "NestJS", "TypeScript", "Prisma", "Redis", "Socket.IO"],
+    "demoUrl": "https://github.com/sychi99/ArchieOrbit",
+    "repoUrl": "https://github.com/sychi99/ArchieOrbit",
+    "icon": "orbit",
+    "ctaLabel": "Buka Repo GitHub",
+    "tapeColor": "red",
+    "artStyle": "halftone-grid",
+    "year": "2026"
+  },
+  {
+    "id": "dashboard-dasis",
+    "number": "03",
     "title": "Dashboard Monitoring DASIS",
     "category": "GitHub Project",
     "featured": false,
@@ -47,7 +70,7 @@
   },
   {
     "id": "meowallet",
-    "number": "03",
+    "number": "04",
     "title": "MeoWallet (DuitBot)",
     "category": "GitHub Project",
     "featured": false,
@@ -70,7 +93,7 @@
   },
   {
     "id": "whatsapp-service",
-    "number": "04",
+    "number": "05",
     "title": "WhatsApp Service & Sticker Bot",
     "category": "GitHub Project",
     "featured": false,
@@ -93,7 +116,7 @@
   },
   {
     "id": "valentine-web",
-    "number": "05",
+    "number": "06",
     "title": "Valentine Interactive Page",
     "category": "GitHub Project",
     "featured": false,
@@ -116,7 +139,7 @@
   },
   {
     "id": "json-scrapbook",
-    "number": "06",
+    "number": "07",
     "title": "JSON & API Scrapbook",
     "category": "Live Demo",
     "featured": false,
@@ -139,7 +162,7 @@
   },
   {
     "id": "budget-tracker-demo",
-    "number": "07",
+    "number": "08",
     "title": "Personal Budget Tracker",
     "category": "Live Demo",
     "featured": false,

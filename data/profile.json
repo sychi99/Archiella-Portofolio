@@ -23,7 +23,7 @@
     "educationSchool": "Universitas Siliwangi",
     "educationDegree": "Bachelor of Informatics (S1 Informatika)",
     "educationPeriod": "Present",
-    "experience": "Mengembangkan proyek terbuka secara mandiri di GitHub (@sychi99), meliputi ArchieClean (aplikasi manajemen laundry Next.js 15 + PostgreSQL), Dashboard-Dasis untuk pemantauan data siswa, MeoWallet untuk pencatatan keuangan berbasis Discord dan web, WhatsApp-Service berbasis Baileys, serta Portfolio Hub dengan backend Rust Axum.",
+    "experience": "Mengembangkan proyek terbuka secara mandiri di GitHub (@sychi99), meliputi ArchieClean (aplikasi manajemen laundry Next.js 15 + PostgreSQL), ArchieOrbit (platform manajemen proyek monorepo Next.js + NestJS + Socket.IO), Dashboard-Dasis untuk pemantauan data siswa, MeoWallet, WhatsApp-Service, serta Portfolio Hub dengan backend Rust Axum.",
     "careerInterest": "Terbuka untuk peluang magang maupun peran Full-Stack Web Developer dan Backend Engineer (Node.js, TypeScript, dan Rust) yang berfokus pada performa dan keandalan sistem.",
     "valueProposition": "Menyelesaikan pengembangan aplikasi hingga siap jalan di lingkungan produksi dengan konsumsi resource yang efisien serta dapat langsung diuji melalui live demo."
   },
@@ -70,8 +70,8 @@
   ],
   "resumeSkills": {
     "languages": "JavaScript (Intermediate), TypeScript, Python, HTML5, CSS3",
-    "frameworks": "Next.js 15, React, Node.js, Express, Tailwind CSS, Prisma, CSS 3D Animation, Discord.js v14, Baileys, Machine Learning (Klasifikasi, Regresi, Clustering)",
-    "database": "PostgreSQL, SQLite (node:sqlite), JSON File Storage, Google Apps Script",
+    "frameworks": "Next.js 15, NestJS, React, Node.js, Express, Socket.IO, Tailwind CSS, Prisma, CSS 3D Animation, Discord.js v14, Baileys, Machine Learning (Klasifikasi, Regresi, Clustering)",
+    "database": "PostgreSQL, Redis, SQLite (node:sqlite), JSON File Storage, Google Apps Script",
     "tools": "Git, GitHub, AWS Cloud, Kiro IDE, Jupyter Notebook, Google Colab, Docker, Linux VPS, Pterodactyl, Vercel"
   },
   "languagesSpoken": [
